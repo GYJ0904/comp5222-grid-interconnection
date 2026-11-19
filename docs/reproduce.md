@@ -37,10 +37,12 @@ python datacenter_interconnection/workflows/run_edge_seeds.py --source results/b
 
 The script trains each configuration with seeds 13, 42, and 2026. It saves scores and paired improvements in `results/edge_seeds/summary/`.
 
-## Optional GINE comparison
+## 4. Compare GINE and GraphGPS
 
 ```sh
 python datacenter_interconnection/workflows/run_edge_seeds.py --source results/base/ieee118 --flow-run results/path_flow --graphgps-run results/edge_seeds --out results/gine_attention --training-slots 1
 ```
+
+This trains GINE on the same five folds for seeds 13, 42, and 2026 and compares its held-out predictions with the archived GraphGPS predictions. The report and per-seed API metrics are saved in `results/gine_attention/summary/`.
 
 The [Windows launchers](../scripts/windows/) use the same default directory layout. They use the active environment's `python` command or the executable specified in `PYTHON_EXE`.

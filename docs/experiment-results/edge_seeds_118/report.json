@@ -1,0 +1,750 @@
+{
+  "target": "dual_connection_lmp_minus_split_load_lmp",
+  "training_seeds": [
+    13,
+    42,
+    2026
+  ],
+  "rewire_seed": 13,
+  "dataset_audit": {
+    "n_baselines": 48,
+    "n_baseline_feasible": 36,
+    "n_attempted": 103680,
+    "n_dual_feasible": 76135,
+    "n_split_feasible": 76516,
+    "n_paired_feasible": 75550,
+    "dual_status_counts": {
+      "-2": 25920,
+      "0": 76135,
+      "2": 1422,
+      "4": 203
+    },
+    "split_status_counts": {
+      "-2": 25920,
+      "0": 76516,
+      "2": 1187,
+      "4": 57
+    },
+    "seed": 13,
+    "n_electrically_eligible_endpoint_pairs": 5620,
+    "n_selected_endpoint_pairs": 360,
+    "endpoint_rule": "Matching positive nominal bus voltage, sampled uniformly without replacement",
+    "load_background": "IID global and individual active load multipliers, both Uniform(0.9, 1.1); retain Gs",
+    "demand_mw": [
+      10.0,
+      30.0,
+      60.0
+    ],
+    "n_line_design_variants": 2,
+    "new_lines": "Variant 0 x=0.10 p.u. and rate=100 MW; subsequent variants x~U(0.08,0.20), rate~U(60,120), independently for each leg; all designs use tap=1, shift=0, angle limits +/-30 deg",
+    "status_codes": {
+      "-2": "baseline unavailable",
+      "0": "optimal",
+      "1": "iteration limit",
+      "2": "infeasible",
+      "3": "unbounded",
+      "4": "numerical or solver failure"
+    },
+    "profiles": {
+      "pglib_opf_case118_ieee": {
+        "n_baselines": 24,
+        "n_baseline_feasible": 24,
+        "n_attempted": 51840,
+        "n_dual_feasible": 51840,
+        "n_split_feasible": 51840,
+        "n_paired_feasible": 51840,
+        "dual_status_counts": {
+          "0": 51840
+        },
+        "split_status_counts": {
+          "0": 51840
+        },
+        "source_sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78",
+        "n_buses": 118,
+        "n_branches": 186,
+        "n_active_capability_generators": 19,
+        "synthetic_quadratic_costs": false
+      },
+      "pglib_opf_case118_ieee__api": {
+        "n_baselines": 24,
+        "n_baseline_feasible": 12,
+        "n_attempted": 51840,
+        "n_dual_feasible": 24295,
+        "n_split_feasible": 24676,
+        "n_paired_feasible": 23710,
+        "dual_status_counts": {
+          "-2": 25920,
+          "0": 24295,
+          "2": 1422,
+          "4": 203
+        },
+        "split_status_counts": {
+          "-2": 25920,
+          "0": 24676,
+          "2": 1187,
+          "4": 57
+        },
+        "source_sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+        "n_buses": 118,
+        "n_branches": 186,
+        "n_active_capability_generators": 19,
+        "synthetic_quadratic_costs": false
+      }
+    }
+  },
+  "api_profile": "pglib_opf_case118_ieee__api",
+  "by_profile": {
+    "pglib_opf_case118_ieee": {
+      "held_out_scenarios": 51840,
+      "held_out_endpoint_pairs": 360,
+      "per_seed": {
+        "13": {
+          "metrics": {
+            "gps": {
+              "mae": {
+                "scenario_mean": 0.9626300759758413,
+                "endpoint_pair_mean": 0.9626300759758413
+              },
+              "centered_mae": {
+                "scenario_mean": 0.8453029208110461,
+                "endpoint_pair_mean": 0.8453029208110462
+              }
+            },
+            "rewired_gps": {
+              "mae": {
+                "scenario_mean": 0.9743900306682325,
+                "endpoint_pair_mean": 0.9743900306682324
+              },
+              "centered_mae": {
+                "scenario_mean": 0.8583888101807964,
+                "endpoint_pair_mean": 0.8583888101807964
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "scenario_mean": 1.000625655535137,
+                "endpoint_pair_mean": 1.0006256555351367
+              },
+              "centered_mae": {
+                "scenario_mean": 0.8554344159297524,
+                "endpoint_pair_mean": 0.8554344159297526
+              }
+            }
+          },
+          "improvements": {
+            "rewired_gps": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.011759954692391142,
+                "ci95": [
+                  0.0016274484149582504,
+                  0.022083937677906444
+                ],
+                "improved_pairs": 199,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.013085889369750284,
+                "ci95": [
+                  0.0023365348822055516,
+                  0.02355621185879008
+                ],
+                "improved_pairs": 226,
+                "tied_pairs": 0
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.03799557955929555,
+                "ci95": [
+                  0.02460780738286778,
+                  0.05100993505949044
+                ],
+                "improved_pairs": 236,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.01013149511870626,
+                "ci95": [
+                  -0.0013505358705751156,
+                  0.019500627362430946
+                ],
+                "improved_pairs": 207,
+                "tied_pairs": 0
+              }
+            }
+          }
+        },
+        "42": {
+          "metrics": {
+            "gps": {
+              "mae": {
+                "scenario_mean": 1.0494926581521777,
+                "endpoint_pair_mean": 1.0494926581521777
+              },
+              "centered_mae": {
+                "scenario_mean": 0.8730464351004692,
+                "endpoint_pair_mean": 0.8730464351004691
+              }
+            },
+            "rewired_gps": {
+              "mae": {
+                "scenario_mean": 1.002094395289022,
+                "endpoint_pair_mean": 1.002094395289022
+              },
+              "centered_mae": {
+                "scenario_mean": 0.8738254121153233,
+                "endpoint_pair_mean": 0.8738254121153233
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "scenario_mean": 1.0078572617958936,
+                "endpoint_pair_mean": 1.0078572617958936
+              },
+              "centered_mae": {
+                "scenario_mean": 0.8548753912135658,
+                "endpoint_pair_mean": 0.8548753912135658
+              }
+            }
+          },
+          "improvements": {
+            "rewired_gps": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": -0.047398262863155606,
+                "ci95": [
+                  -0.0654630519070143,
+                  -0.029256974173309244
+                ],
+                "improved_pairs": 149,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.0007789770148540661,
+                "ci95": [
+                  -0.00753095335126382,
+                  0.009145477439080145
+                ],
+                "improved_pairs": 164,
+                "tied_pairs": 0
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": -0.04163539635628389,
+                "ci95": [
+                  -0.06156034348603208,
+                  -0.020603307450564122
+                ],
+                "improved_pairs": 138,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": -0.018171043886903278,
+                "ci95": [
+                  -0.02851667899054107,
+                  -0.008514977537366897
+                ],
+                "improved_pairs": 155,
+                "tied_pairs": 0
+              }
+            }
+          }
+        },
+        "2026": {
+          "metrics": {
+            "gps": {
+              "mae": {
+                "scenario_mean": 1.053101773363768,
+                "endpoint_pair_mean": 1.053101773363768
+              },
+              "centered_mae": {
+                "scenario_mean": 0.9103534465744281,
+                "endpoint_pair_mean": 0.910353446574428
+              }
+            },
+            "rewired_gps": {
+              "mae": {
+                "scenario_mean": 1.0192945848023738,
+                "endpoint_pair_mean": 1.0192945848023738
+              },
+              "centered_mae": {
+                "scenario_mean": 0.8789671298449134,
+                "endpoint_pair_mean": 0.8789671298449133
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "scenario_mean": 1.0151280463764554,
+                "endpoint_pair_mean": 1.0151280463764556
+              },
+              "centered_mae": {
+                "scenario_mean": 0.8671578101020044,
+                "endpoint_pair_mean": 0.8671578101020044
+              }
+            }
+          },
+          "improvements": {
+            "rewired_gps": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": -0.03380718856139427,
+                "ci95": [
+                  -0.052355689412073206,
+                  -0.016349268593657058
+                ],
+                "improved_pairs": 144,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": -0.03138631672951469,
+                "ci95": [
+                  -0.050029571802876344,
+                  -0.015483038867527724
+                ],
+                "improved_pairs": 141,
+                "tied_pairs": 0
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": -0.037973726987312544,
+                "ci95": [
+                  -0.05400782489203362,
+                  -0.020654881808442285
+                ],
+                "improved_pairs": 154,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": -0.04319563647242351,
+                "ci95": [
+                  -0.058074957480354926,
+                  -0.02898251845041015
+                ],
+                "improved_pairs": 137,
+                "tied_pairs": 0
+              }
+            }
+          }
+        }
+      },
+      "mean_across_seeds": {
+        "metrics": {
+          "gps": {
+            "mae": {
+              "scenario_mean": 1.0217415024972623,
+              "endpoint_pair_mean": 1.0217415024972625
+            },
+            "centered_mae": {
+              "scenario_mean": 0.8762342674953144,
+              "endpoint_pair_mean": 0.8762342674953144
+            }
+          },
+          "rewired_gps": {
+            "mae": {
+              "scenario_mean": 0.9985930035865429,
+              "endpoint_pair_mean": 0.9985930035865427
+            },
+            "centered_mae": {
+              "scenario_mean": 0.870393784047011,
+              "endpoint_pair_mean": 0.8703937840470108
+            }
+          },
+          "no_new_edge_messages": {
+            "mae": {
+              "scenario_mean": 1.0078703212358286,
+              "endpoint_pair_mean": 1.0078703212358286
+            },
+            "centered_mae": {
+              "scenario_mean": 0.8591558724151076,
+              "endpoint_pair_mean": 0.8591558724151077
+            }
+          }
+        },
+        "improvements": {
+          "rewired_gps": {
+            "mae": {
+              "endpoint_pairs": 360,
+              "improvement": -0.023148498910719576,
+              "ci95": [
+                -0.03181043122516446,
+                -0.01400341568353439
+              ],
+              "improved_pairs": 129,
+              "tied_pairs": 0
+            },
+            "centered_mae": {
+              "endpoint_pairs": 360,
+              "improvement": -0.005840483448303448,
+              "ci95": [
+                -0.013190586945244921,
+                0.0004998341469620033
+              ],
+              "improved_pairs": 184,
+              "tied_pairs": 0
+            }
+          },
+          "no_new_edge_messages": {
+            "mae": {
+              "endpoint_pairs": 360,
+              "improvement": -0.01387118126143363,
+              "ci95": [
+                -0.026088953870051827,
+                -0.0016759105152808309
+              ],
+              "improved_pairs": 177,
+              "tied_pairs": 0
+            },
+            "centered_mae": {
+              "endpoint_pairs": 360,
+              "improvement": -0.01707839508020684,
+              "ci95": [
+                -0.025438216804127486,
+                -0.009806802197206723
+              ],
+              "improved_pairs": 121,
+              "tied_pairs": 0
+            }
+          }
+        }
+      }
+    },
+    "pglib_opf_case118_ieee__api": {
+      "held_out_scenarios": 23710,
+      "held_out_endpoint_pairs": 360,
+      "per_seed": {
+        "13": {
+          "metrics": {
+            "gps": {
+              "mae": {
+                "scenario_mean": 15.687780090268468,
+                "endpoint_pair_mean": 20.949288076934504
+              },
+              "centered_mae": {
+                "scenario_mean": 18.32608382577558,
+                "endpoint_pair_mean": 24.413280833419545
+              }
+            },
+            "rewired_gps": {
+              "mae": {
+                "scenario_mean": 15.918634281618267,
+                "endpoint_pair_mean": 21.175206150078242
+              },
+              "centered_mae": {
+                "scenario_mean": 18.644082839764778,
+                "endpoint_pair_mean": 24.722684285102144
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "scenario_mean": 15.576466278401687,
+                "endpoint_pair_mean": 20.826494346122466
+              },
+              "centered_mae": {
+                "scenario_mean": 18.157627501453682,
+                "endpoint_pair_mean": 24.239189643241602
+              }
+            }
+          },
+          "improvements": {
+            "rewired_gps": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.22591807314373666,
+                "ci95": [
+                  -0.12672977634095925,
+                  0.5717757535324194
+                ],
+                "improved_pairs": 197,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.30940345168260014,
+                "ci95": [
+                  -0.16690612026273663,
+                  0.772568864407484
+                ],
+                "improved_pairs": 204,
+                "tied_pairs": 0
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": -0.12279373081203185,
+                "ci95": [
+                  -0.4834835775283902,
+                  0.2264683514008616
+                ],
+                "improved_pairs": 189,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": -0.17409119017793967,
+                "ci95": [
+                  -0.6642153596795356,
+                  0.2931562817943306
+                ],
+                "improved_pairs": 180,
+                "tied_pairs": 0
+              }
+            }
+          }
+        },
+        "42": {
+          "metrics": {
+            "gps": {
+              "mae": {
+                "scenario_mean": 15.716492037364615,
+                "endpoint_pair_mean": 20.965206240289913
+              },
+              "centered_mae": {
+                "scenario_mean": 18.151183305318128,
+                "endpoint_pair_mean": 24.228220125329365
+              }
+            },
+            "rewired_gps": {
+              "mae": {
+                "scenario_mean": 15.754943559621244,
+                "endpoint_pair_mean": 21.033663658597128
+              },
+              "centered_mae": {
+                "scenario_mean": 18.347534789140347,
+                "endpoint_pair_mean": 24.463742976237196
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "scenario_mean": 15.83769313604544,
+                "endpoint_pair_mean": 21.14068613528958
+              },
+              "centered_mae": {
+                "scenario_mean": 18.45094022541965,
+                "endpoint_pair_mean": 24.597728680991693
+              }
+            }
+          },
+          "improvements": {
+            "rewired_gps": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.06845741830721602,
+                "ci95": [
+                  -0.2506979765297236,
+                  0.3973372600229507
+                ],
+                "improved_pairs": 175,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.23552285090782207,
+                "ci95": [
+                  -0.1904587096622967,
+                  0.6745579146030168
+                ],
+                "improved_pairs": 188,
+                "tied_pairs": 0
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.1754798949996658,
+                "ci95": [
+                  -0.1874602873004653,
+                  0.5521595228171279
+                ],
+                "improved_pairs": 178,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.36950855566232715,
+                "ci95": [
+                  -0.10350054454443115,
+                  0.8688519708059368
+                ],
+                "improved_pairs": 190,
+                "tied_pairs": 0
+              }
+            }
+          }
+        },
+        "2026": {
+          "metrics": {
+            "gps": {
+              "mae": {
+                "scenario_mean": 15.614038995332308,
+                "endpoint_pair_mean": 20.879658636153025
+              },
+              "centered_mae": {
+                "scenario_mean": 18.145575380423818,
+                "endpoint_pair_mean": 24.244140751405283
+              }
+            },
+            "rewired_gps": {
+              "mae": {
+                "scenario_mean": 15.580940187113677,
+                "endpoint_pair_mean": 20.894455452695038
+              },
+              "centered_mae": {
+                "scenario_mean": 18.09440987500047,
+                "endpoint_pair_mean": 24.25277039984077
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "scenario_mean": 15.637401645480146,
+                "endpoint_pair_mean": 20.930082508144203
+              },
+              "centered_mae": {
+                "scenario_mean": 18.231307391932592,
+                "endpoint_pair_mean": 24.36752677114997
+              }
+            }
+          },
+          "improvements": {
+            "rewired_gps": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.014796816542015298,
+                "ci95": [
+                  -0.3023148454765959,
+                  0.32927067914112396
+                ],
+                "improved_pairs": 172,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.00862964843549306,
+                "ci95": [
+                  -0.4041042803854971,
+                  0.4289216721923151
+                ],
+                "improved_pairs": 181,
+                "tied_pairs": 0
+              }
+            },
+            "no_new_edge_messages": {
+              "mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.05042387199117678,
+                "ci95": [
+                  -0.23737980471128947,
+                  0.3352588517868035
+                ],
+                "improved_pairs": 181,
+                "tied_pairs": 0
+              },
+              "centered_mae": {
+                "endpoint_pairs": 360,
+                "improvement": 0.12338601974469018,
+                "ci95": [
+                  -0.2515036623582666,
+                  0.48783423319401853
+                ],
+                "improved_pairs": 187,
+                "tied_pairs": 0
+              }
+            }
+          }
+        }
+      },
+      "mean_across_seeds": {
+        "metrics": {
+          "gps": {
+            "mae": {
+              "scenario_mean": 15.672770374321797,
+              "endpoint_pair_mean": 20.931384317792478
+            },
+            "centered_mae": {
+              "scenario_mean": 18.207614170505842,
+              "endpoint_pair_mean": 24.295213903384727
+            }
+          },
+          "rewired_gps": {
+            "mae": {
+              "scenario_mean": 15.751506009451063,
+              "endpoint_pair_mean": 21.034441753790137
+            },
+            "centered_mae": {
+              "scenario_mean": 18.36200916796853,
+              "endpoint_pair_mean": 24.479732553726702
+            }
+          },
+          "no_new_edge_messages": {
+            "mae": {
+              "scenario_mean": 15.683853686642426,
+              "endpoint_pair_mean": 20.965754329852082
+            },
+            "centered_mae": {
+              "scenario_mean": 18.279958372935308,
+              "endpoint_pair_mean": 24.401481698461087
+            }
+          }
+        },
+        "improvements": {
+          "rewired_gps": {
+            "mae": {
+              "endpoint_pairs": 360,
+              "improvement": 0.10305743599765711,
+              "ci95": [
+                -0.09831961834740104,
+                0.32321350482352246
+              ],
+              "improved_pairs": 178,
+              "tied_pairs": 0
+            },
+            "centered_mae": {
+              "endpoint_pairs": 360,
+              "improvement": 0.18451865034197235,
+              "ci95": [
+                -0.07368164309386797,
+                0.47110427578190794
+              ],
+              "improved_pairs": 185,
+              "tied_pairs": 0
+            }
+          },
+          "no_new_edge_messages": {
+            "mae": {
+              "endpoint_pairs": 360,
+              "improvement": 0.034370012059604105,
+              "ci95": [
+                -0.1582575286628749,
+                0.23825373465465438
+              ],
+              "improved_pairs": 176,
+              "tied_pairs": 0
+            },
+            "centered_mae": {
+              "endpoint_pairs": 360,
+              "improvement": 0.10626779507636025,
+              "ci95": [
+                -0.14415002553069522,
+                0.3790390954400439
+              ],
+              "improved_pairs": 182,
+              "tied_pairs": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

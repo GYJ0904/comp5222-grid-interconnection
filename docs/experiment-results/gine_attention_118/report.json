@@ -1,0 +1,461 @@
+{
+  "target": "dual_connection_lmp_minus_split_load_lmp",
+  "training_seeds": [
+    13,
+    42,
+    2026
+  ],
+  "dataset_audit": {
+    "n_baselines": 48,
+    "n_baseline_feasible": 36,
+    "n_attempted": 103680,
+    "n_dual_feasible": 76135,
+    "n_split_feasible": 76516,
+    "n_paired_feasible": 75550,
+    "dual_status_counts": {
+      "-2": 25920,
+      "0": 76135,
+      "2": 1422,
+      "4": 203
+    },
+    "split_status_counts": {
+      "-2": 25920,
+      "0": 76516,
+      "2": 1187,
+      "4": 57
+    },
+    "seed": 13,
+    "n_electrically_eligible_endpoint_pairs": 5620,
+    "n_selected_endpoint_pairs": 360,
+    "endpoint_rule": "Matching positive nominal bus voltage, sampled uniformly without replacement",
+    "load_background": "IID global and individual active load multipliers, both Uniform(0.9, 1.1); retain Gs",
+    "demand_mw": [
+      10.0,
+      30.0,
+      60.0
+    ],
+    "n_line_design_variants": 2,
+    "new_lines": "Variant 0 x=0.10 p.u. and rate=100 MW; subsequent variants x~U(0.08,0.20), rate~U(60,120), independently for each leg; all designs use tap=1, shift=0, angle limits +/-30 deg",
+    "status_codes": {
+      "-2": "baseline unavailable",
+      "0": "optimal",
+      "1": "iteration limit",
+      "2": "infeasible",
+      "3": "unbounded",
+      "4": "numerical or solver failure"
+    },
+    "profiles": {
+      "pglib_opf_case118_ieee": {
+        "n_baselines": 24,
+        "n_baseline_feasible": 24,
+        "n_attempted": 51840,
+        "n_dual_feasible": 51840,
+        "n_split_feasible": 51840,
+        "n_paired_feasible": 51840,
+        "dual_status_counts": {
+          "0": 51840
+        },
+        "split_status_counts": {
+          "0": 51840
+        },
+        "source_sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78",
+        "n_buses": 118,
+        "n_branches": 186,
+        "n_active_capability_generators": 19,
+        "synthetic_quadratic_costs": false
+      },
+      "pglib_opf_case118_ieee__api": {
+        "n_baselines": 24,
+        "n_baseline_feasible": 12,
+        "n_attempted": 51840,
+        "n_dual_feasible": 24295,
+        "n_split_feasible": 24676,
+        "n_paired_feasible": 23710,
+        "dual_status_counts": {
+          "-2": 25920,
+          "0": 24295,
+          "2": 1422,
+          "4": 203
+        },
+        "split_status_counts": {
+          "-2": 25920,
+          "0": 24676,
+          "2": 1187,
+          "4": 57
+        },
+        "source_sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+        "n_buses": 118,
+        "n_branches": 186,
+        "n_active_capability_generators": 19,
+        "synthetic_quadratic_costs": false
+      }
+    }
+  },
+  "api_profile": "pglib_opf_case118_ieee__api",
+  "by_profile": {
+    "pglib_opf_case118_ieee__api": {
+      "held_out_scenarios": 23710,
+      "held_out_endpoint_pairs": 360,
+      "per_seed": {
+        "13": {
+          "metrics": {
+            "gine": {
+              "mae": {
+                "scenario_mean": 17.565291174889794,
+                "endpoint_pair_mean": 22.925595646500753
+              },
+              "centered_mae": {
+                "scenario_mean": 20.686295306759323,
+                "endpoint_pair_mean": 26.902847953889918
+              }
+            },
+            "gps": {
+              "mae": {
+                "scenario_mean": 15.687780090268468,
+                "endpoint_pair_mean": 20.949288076934504
+              },
+              "centered_mae": {
+                "scenario_mean": 18.32608382577558,
+                "endpoint_pair_mean": 24.413280833419545
+              }
+            }
+          },
+          "gains": {
+            "mae": {
+              "endpoint_pairs": 360,
+              "improvement": 1.976307569566247,
+              "ci95": [
+                1.485027794015662,
+                2.4766750422641546
+              ],
+              "improved_pairs": 267
+            },
+            "centered_mae": {
+              "endpoint_pairs": 360,
+              "improvement": 2.4895671204703773,
+              "ci95": [
+                1.8371941536060923,
+                3.143595165868404
+              ],
+              "improved_pairs": 260
+            }
+          }
+        },
+        "42": {
+          "metrics": {
+            "gine": {
+              "mae": {
+                "scenario_mean": 17.134267155554806,
+                "endpoint_pair_mean": 22.422894665263353
+              },
+              "centered_mae": {
+                "scenario_mean": 20.211381888849154,
+                "endpoint_pair_mean": 26.339442681028565
+              }
+            },
+            "gps": {
+              "mae": {
+                "scenario_mean": 15.716492037364615,
+                "endpoint_pair_mean": 20.965206240289913
+              },
+              "centered_mae": {
+                "scenario_mean": 18.151183305318128,
+                "endpoint_pair_mean": 24.228220125329365
+              }
+            }
+          },
+          "gains": {
+            "mae": {
+              "endpoint_pairs": 360,
+              "improvement": 1.4576884249734419,
+              "ci95": [
+                1.0753512809465617,
+                1.834804318100515
+              ],
+              "improved_pairs": 248
+            },
+            "centered_mae": {
+              "endpoint_pairs": 360,
+              "improvement": 2.1112225556991935,
+              "ci95": [
+                1.6131561958344036,
+                2.606838966003129
+              ],
+              "improved_pairs": 254
+            }
+          }
+        },
+        "2026": {
+          "metrics": {
+            "gine": {
+              "mae": {
+                "scenario_mean": 17.503911442847922,
+                "endpoint_pair_mean": 22.836639068304702
+              },
+              "centered_mae": {
+                "scenario_mean": 20.732103613485794,
+                "endpoint_pair_mean": 26.91413646475582
+              }
+            },
+            "gps": {
+              "mae": {
+                "scenario_mean": 15.614038995332308,
+                "endpoint_pair_mean": 20.879658636153025
+              },
+              "centered_mae": {
+                "scenario_mean": 18.145575380423818,
+                "endpoint_pair_mean": 24.244140751405283
+              }
+            }
+          },
+          "gains": {
+            "mae": {
+              "endpoint_pairs": 360,
+              "improvement": 1.956980432151681,
+              "ci95": [
+                1.3748033643757647,
+                2.534284841814885
+              ],
+              "improved_pairs": 241
+            },
+            "centered_mae": {
+              "endpoint_pairs": 360,
+              "improvement": 2.6699957133505445,
+              "ci95": [
+                1.9352179785071606,
+                3.4048788757418516
+              ],
+              "improved_pairs": 240
+            }
+          }
+        }
+      },
+      "mean_across_seeds": {
+        "metrics": {
+          "gine": {
+            "mae": {
+              "scenario_mean": 17.40115659109751,
+              "endpoint_pair_mean": 22.72837646002294
+            },
+            "centered_mae": {
+              "scenario_mean": 20.54326026969809,
+              "endpoint_pair_mean": 26.718809033224773
+            }
+          },
+          "gps": {
+            "mae": {
+              "scenario_mean": 15.672770374321797,
+              "endpoint_pair_mean": 20.931384317792478
+            },
+            "centered_mae": {
+              "scenario_mean": 18.207614170505842,
+              "endpoint_pair_mean": 24.295213903384727
+            }
+          }
+        },
+        "gains": {
+          "mae": {
+            "endpoint_pairs": 360,
+            "improvement": 1.7969921422304582,
+            "ci95": [
+              1.3941703449151095,
+              2.2107690768861836
+            ],
+            "improved_pairs": 257
+          },
+          "centered_mae": {
+            "endpoint_pairs": 360,
+            "improvement": 2.4235951298400393,
+            "ci95": [
+              1.900225570870605,
+              2.958142243224195
+            ],
+            "improved_pairs": 266
+          }
+        }
+      }
+    },
+    "pglib_opf_case118_ieee": {
+      "held_out_scenarios": 51840,
+      "held_out_endpoint_pairs": 360,
+      "per_seed": {
+        "13": {
+          "metrics": {
+            "gine": {
+              "mae": {
+                "scenario_mean": 1.0482109969040587,
+                "endpoint_pair_mean": 1.0482109969040587
+              },
+              "centered_mae": {
+                "scenario_mean": 0.9388793363013138,
+                "endpoint_pair_mean": 0.9388793363013137
+              }
+            },
+            "gps": {
+              "mae": {
+                "scenario_mean": 0.9626300759758413,
+                "endpoint_pair_mean": 0.9626300759758413
+              },
+              "centered_mae": {
+                "scenario_mean": 0.8453029208110461,
+                "endpoint_pair_mean": 0.8453029208110462
+              }
+            }
+          },
+          "gains": {
+            "mae": {
+              "endpoint_pairs": 360,
+              "improvement": 0.08558092092821726,
+              "ci95": [
+                0.06883552723624808,
+                0.10631965440287719
+              ],
+              "improved_pairs": 304
+            },
+            "centered_mae": {
+              "endpoint_pairs": 360,
+              "improvement": 0.09357641549026749,
+              "ci95": [
+                0.07587141319678863,
+                0.11520427452735504
+              ],
+              "improved_pairs": 300
+            }
+          }
+        },
+        "42": {
+          "metrics": {
+            "gine": {
+              "mae": {
+                "scenario_mean": 1.063620797089218,
+                "endpoint_pair_mean": 1.063620797089218
+              },
+              "centered_mae": {
+                "scenario_mean": 0.895086189868019,
+                "endpoint_pair_mean": 0.8950861898680189
+              }
+            },
+            "gps": {
+              "mae": {
+                "scenario_mean": 1.0494926581521777,
+                "endpoint_pair_mean": 1.0494926581521777
+              },
+              "centered_mae": {
+                "scenario_mean": 0.8730464351004692,
+                "endpoint_pair_mean": 0.8730464351004691
+              }
+            }
+          },
+          "gains": {
+            "mae": {
+              "endpoint_pairs": 360,
+              "improvement": 0.014128138937040298,
+              "ci95": [
+                -0.011131428898137882,
+                0.040972659872735295
+              ],
+              "improved_pairs": 169
+            },
+            "centered_mae": {
+              "endpoint_pairs": 360,
+              "improvement": 0.022039754767549817,
+              "ci95": [
+                0.007105930367212619,
+                0.03960076915301425
+              ],
+              "improved_pairs": 203
+            }
+          }
+        },
+        "2026": {
+          "metrics": {
+            "gine": {
+              "mae": {
+                "scenario_mean": 1.0023243652557765,
+                "endpoint_pair_mean": 1.0023243652557763
+              },
+              "centered_mae": {
+                "scenario_mean": 0.8962244483181551,
+                "endpoint_pair_mean": 0.896224448318155
+              }
+            },
+            "gps": {
+              "mae": {
+                "scenario_mean": 1.053101773363768,
+                "endpoint_pair_mean": 1.053101773363768
+              },
+              "centered_mae": {
+                "scenario_mean": 0.9103534465744281,
+                "endpoint_pair_mean": 0.910353446574428
+              }
+            }
+          },
+          "gains": {
+            "mae": {
+              "endpoint_pairs": 360,
+              "improvement": -0.05077740810799178,
+              "ci95": [
+                -0.06486296020328934,
+                -0.03725834847676138
+              ],
+              "improved_pairs": 132
+            },
+            "centered_mae": {
+              "endpoint_pairs": 360,
+              "improvement": -0.014128998256273012,
+              "ci95": [
+                -0.02303905165261956,
+                -0.005351450581959231
+              ],
+              "improved_pairs": 150
+            }
+          }
+        }
+      },
+      "mean_across_seeds": {
+        "metrics": {
+          "gine": {
+            "mae": {
+              "scenario_mean": 1.0380520530830177,
+              "endpoint_pair_mean": 1.0380520530830175
+            },
+            "centered_mae": {
+              "scenario_mean": 0.9100633248291626,
+              "endpoint_pair_mean": 0.9100633248291624
+            }
+          },
+          "gps": {
+            "mae": {
+              "scenario_mean": 1.0217415024972623,
+              "endpoint_pair_mean": 1.0217415024972625
+            },
+            "centered_mae": {
+              "scenario_mean": 0.8762342674953144,
+              "endpoint_pair_mean": 0.8762342674953144
+            }
+          }
+        },
+        "gains": {
+          "mae": {
+            "endpoint_pairs": 360,
+            "improvement": 0.016310550585755253,
+            "ci95": [
+              0.0013923548068676356,
+              0.032505241951546235
+            ],
+            "improved_pairs": 183
+          },
+          "centered_mae": {
+            "endpoint_pairs": 360,
+            "improvement": 0.0338290573338481,
+            "ci95": [
+              0.02350433541838982,
+              0.04643899151875283
+            ],
+            "improved_pairs": 264
+          }
+        }
+      }
+    }
+  }
+}

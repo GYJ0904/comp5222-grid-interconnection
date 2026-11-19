@@ -1,0 +1,35 @@
+{
+  "data_sha256": "238d483153b1c398a6808379060dee1f987b674493292fb8a6958ae758c62add",
+  "base_mva": 100.0,
+  "feature_names": [
+    "dual_minus_split_flow_mw",
+    "dual_thermal_headroom_mw",
+    "split_thermal_headroom_mw"
+  ],
+  "shape": [
+    103680,
+    186,
+    3
+  ],
+  "profiles": {
+    "pglib_opf_case118_ieee": {
+      "scenario_rows": 51840,
+      "baseline_feasible_backgrounds": 24,
+      "capacity_weight_fallback_backgrounds": 0,
+      "scenario_rows_above_total_upward_headroom": 0,
+      "original_lines_without_thermal_rating": 0
+    },
+    "pglib_opf_case118_ieee__api": {
+      "scenario_rows": 25920,
+      "baseline_feasible_backgrounds": 12,
+      "capacity_weight_fallback_backgrounds": 0,
+      "scenario_rows_above_total_upward_headroom": 0,
+      "original_lines_without_thermal_rating": 0
+    }
+  },
+  "generation_balance": "Reconstruct nodal generation from baseline branch divergence plus baseline load. Allocate the incremental load by available upward headroom, using generator capacity shares for a background with no upward headroom. Use the same injections for both models.",
+  "flow_approximation": "Solve lossless linear DC flow with original transformers and phases and the chosen injections. Eliminate the new load bus as an equivalent tie line plus Split-Load injections. No redispatch and no enforcement of line or generation limits.",
+  "thermal_headroom": "Positive line rating minus absolute estimated flow in MW. Keep negative values. A line with no thermal rating uses zero headroom as a sentinel.",
+  "scenario_rows_without_baseline": 25920,
+  "missing_baseline_values": "Zero-filled. The original split excludes cases without feasible baseline OPF."
+}

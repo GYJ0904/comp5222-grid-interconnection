@@ -12,7 +12,7 @@ The model sees the original graph and operating state, candidate endpoints, line
 
 ## How are comparisons controlled?
 
-Five folds hold out entire unordered endpoint pairs. Every background, demand, and line-design variant for one pair stays together. The three-seed GraphGPS experiment compares correct wiring, fixed rewiring, and No New-Edge Messages. All three retain the same flow features and true endpoint descriptors. No New-Edge Messages keeps local messages on the pre-existing grid and retains global attention.
+Five folds hold out entire unordered endpoint pairs. Every background, demand, and line-design variant for one pair stays together. The three-seed GraphGPS experiment compares correct wiring, fixed rewiring, and No New-Edge Messages. All three retain the same flow features and true endpoint descriptors. No New-Edge Messages keeps local messages on the pre-existing grid and retains global attention. The matched GINE comparison uses correct wiring and the same inputs, with global attention disabled.
 
 ## Results to read first
 
@@ -23,5 +23,14 @@ The high-load IEEE 118-bus evaluation includes 23,710 paired-feasible held-out s
 | Flow features added to GraphGPS | MAE fell by 1.34, with a 95% interval of [0.85, 1.86]. 234 of 360 pairs improved. |
 | Flow-informed GraphGPS versus Flat MLP with the same features | MAE was 0.70 lower, with a 95% interval of [0.21, 1.13]. |
 | Three-seed matched ablation | Average MAE was 20.931 with correct wiring, 21.034 with fixed rewiring, and 20.966 with new-edge messages disabled. Both improvement intervals against the graph controls crossed zero. |
+| Three-seed global attention ablation | Average MAE fell from 22.728 with GINE to 20.931 with GraphGPS. The reduction was 1.797, with a 95% interval of [1.394, 2.211]. GraphGPS improved 257 of 360 pairs and had lower MAE at all three seeds. |
 
-The improvement from preconnection flow features is the main result. In the matched multi-seed ablation, the additional benefit of new-edge message passing remains uncertain.
+Preconnection flow features and global attention both improved high-load prediction. In the matched multi-seed ablation, the additional benefit of new-edge message passing remains uncertain. In the typical operating profile, adding global attention reduced average MAE by 0.016, with gains varying by seed.
+
+## Archived experiment reports
+
+- [Original IEEE 14-bus and 118-bus price-change experiments](experiment-results/main/report.md)
+- [Direct prediction of the IEEE 118-bus path effect](experiment-results/path_delta_118/report.md)
+- [Flow-informed GraphGPS and matched input controls](experiment-results/path_flow_118/report.md)
+- [Three-seed new-edge message ablations](experiment-results/edge_seeds_118/report.md)
+- [Three-seed GINE versus GraphGPS](experiment-results/gine_attention_118/report.md)
