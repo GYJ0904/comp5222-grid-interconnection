@@ -1,31 +1,23 @@
 # COMP5222 · Grid Interconnection
 
-Predict the additional nodal electricity-price effect of connecting a data center to two existing buses. The target is the DC-OPF price under dual connection minus the price when the same load is split between those buses on the original grid.
+**Question.** How does adding a new transmission path for a data center change prices across the power grid?
 
-The repository includes the experiment drivers, DC-OPF label generator, preconnection flow features, model variants, reporting and plotting code, and the bundled IEEE 14-bus and 118-bus PGLib test cases.
+We compare two DC optimal power flow (DC-OPF) scenarios with identical demand and endpoints. **Dual connection** adds the data center as a new bus with two lines. **Split-Load** puts the same demand at the two existing buses, weighted by the inverse tap-adjusted reactance of the proposed lines. The nodal target is the price in Dual minus the price in Split-Load, in USD/MWh. The model predicts this difference for endpoint pairs held out during training.
 
-## Getting started
+## Read in this order
 
-Use Python 3.11 or later. The full experiment sequence uses CUDA for GPU training.
+1. [Experiment guide](docs/experiments.md) explains the target, inputs, splits, and main results.
+2. [Code map](docs/code-map.md) points to the implementation behind each part of the experiment.
+3. [Reproduction guide](docs/reproduce.md) lists setup, commands, and outputs in order.
 
-```sh
-python -m venv .venv
-```
+## Repository layout
 
-Activate the environment before running the commands below, or use the environment's Python executable directly.
+| Path | Contents |
+|---|---|
+| [`datacenter_interconnection/`](datacenter_interconnection/) | Label generation, flow features, and model training |
+| [`datacenter_interconnection/workflows/`](datacenter_interconnection/workflows/) | Experiment entry points |
+| [`datacenter_interconnection/evaluation/`](datacenter_interconnection/evaluation/) | Metrics, paired comparisons, and plots |
+| [`datacenter_interconnection/cases/`](datacenter_interconnection/cases/) | IEEE 14-bus and 118-bus PGLib cases and license |
+| [`scripts/windows/`](scripts/windows/) | Windows launchers for the same workflows |
 
-```sh
-python -m pip install -r requirements.txt
-```
-
-```sh
-python datacenter_interconnection/run_main.py --out results/base --device cuda:0 --training-slots 1
-python datacenter_interconnection/run_delta.py --source results/base/ieee118 --out results/path_delta
-python datacenter_interconnection/run_delta.py --source results/base/ieee118 --flow-reference results/path_delta/predictions --out results/path_flow
-python datacenter_interconnection/run_edge_seeds.py --source results/base/ieee118 --flow-run results/path_flow --out results/edge_seeds --training-slots 1
-python datacenter_interconnection/run_edge_seeds.py --source results/base/ieee118 --flow-run results/path_flow --graphgps-run results/edge_seeds --out results/gine_attention --training-slots 1
-```
-
-The first command generates the data and trains the original price-change models. The following stages reuse those scenario data and saved folds. Run summaries and model outputs are written under `results/`. The Windows launchers in `datacenter_interconnection/` follow the original staged directory layout. Set `PYTHON_EXE` to the environment's Python executable if needed.
-
-The bundled cases come from [PGLib-OPF v23.07](https://github.com/power-grid-lib/pglib-opf/tree/v23.07). Their license is included alongside the case files.
+The case files come from [PGLib-OPF v23.07](https://github.com/power-grid-lib/pglib-opf/tree/v23.07).

@@ -30,7 +30,7 @@ def main():
     reference = flow_run / "predictions"
     graphgps_run = args.graphgps_run.resolve() if args.graphgps_run else None
     models = ("gine",) if graphgps_run else MODELS
-    report_script = "report_gine_attention.py" if graphgps_run else "report_edge_seeds.py"
+    report_script = "evaluation/report_gine_attention.py" if graphgps_run else "evaluation/report_edge_seeds.py"
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     for seed in SEEDS:

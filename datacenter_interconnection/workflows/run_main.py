@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 CASES = {
     "ieee14": {
         "files": ("pglib_opf_case14_ieee__api.m",),
@@ -146,7 +146,7 @@ def main():
         ]
         status["report"] = "running"
         save_status(out, status)
-        code = start(out / "report.log", "report.py", [*report_args, "--out", out / "report"], env).wait()
+        code = start(out / "report.log", "evaluation/report.py", [*report_args, "--out", out / "report"], env).wait()
         status["report"] = "completed" if code == 0 else "failed"
         status["report_exit"] = code
     status["state"] = (

@@ -77,13 +77,13 @@ def main():
     summary = out / "summary"
     report_args = ["--predictions", predictions, "--audit", source / "data.audit.json", "--out", summary]
     if reference is not None:
-        jobs = {"report": start(out / "report.log", "report_flow.py", [
+        jobs = {"report": start(out / "report.log", "evaluation/report_flow.py", [
             *report_args, "--reference", reference,
         ], env)}
     else:
         jobs = {
-            "report": start(out / "report.log", "report_delta.py", report_args, env),
-            "plot": start(out / "plot.log", "plot_delta.py", [
+            "report": start(out / "report.log", "evaluation/report_delta.py", report_args, env),
+            "plot": start(out / "plot.log", "evaluation/plot_delta.py", [
                 "--data", source / "data.npz", "--predictions", predictions, "--out", summary,
             ], env),
         }
