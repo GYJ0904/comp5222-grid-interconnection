@@ -174,23 +174,34 @@ def write_markdown(path, report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--handoff", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--handoff", type=Path)
+    source.add_argument("--team-packet", type=Path)
+    parser.add_argument("--save-team-packet", type=Path)
     parser.add_argument("--packet", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--hpc4-jobs", type=int, nargs="+", default=[])
     args = parser.parse_args()
-    team = args.handoff / "results"
-    team_specs = [
-        ("gps", team / "edge_seeds", "gps", "pred_graphgps", "predictions"),
-        ("gine3", team / "gine_attention", "gine", "pred_gine", "predictions"),
-    ]
-    local = collect(team_specs, team / "path_flow/predictions")
+    if args.team_packet is not None:
+        with np.load(args.team_packet, allow_pickle=False) as archive:
+            local = dict(archive)
+    else:
+        team = args.handoff / "results"
+        team_specs = [
+            ("gps", team / "edge_seeds", "gps", "pred_graphgps", "predictions"),
+            ("gine3", team / "gine_attention", "gine", "pred_gine", "predictions"),
+        ]
+        local = collect(team_specs, team / "path_flow/predictions")
+    if args.save_team_packet is not None:
+        np.savez_compressed(args.save_team_packet, **local)
     meta = json.loads(local.pop("metadata").item())
     if args.packet is None:
         print(json.dumps(evaluate(local, meta["models"]), indent=2))
         return
     with np.load(args.packet, allow_pickle=False) as remote:
         remote_meta = json.loads(remote["metadata"].item())
+        if meta["models"].keys() & remote_meta["models"].keys():
+            raise ValueError("HPC4 packet duplicates a teammate model")
         if meta["fold_digests"] != remote_meta["fold_digests"]:
             raise ValueError("HPC4 and teammate fold row or label bytes differ")
         for field in ("scenario_id", "pair_id", "profile", "zero_error"):
