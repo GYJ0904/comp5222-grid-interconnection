@@ -304,30 +304,37 @@ class GraphModel(nn.Module):
         self.new_edge_messages = new_edge_messages
         self.retain_new_line_inputs = retain_new_line_inputs
 
-    def forward(self, inputs: Inputs) -> torch.Tensor:
-        batch, n_nodes, _ = inputs.node.shape
+    def encode_nodes(self, inputs: Inputs) -> torch.Tensor:
         nodes = self.node_encoder(inputs.node)
         if self.retain_new_line_inputs or not self.local_messages:
-            # The true endpoints receive the same line descriptors in all variants.
-            # This input path is independent of the local message topology.
-            sample = torch.arange(batch, device=nodes.device)[:, None]
+            # Keep the true endpoint descriptors independent of message topology.
+            sample = torch.arange(len(nodes), device=nodes.device)[:, None]
             side = torch.zeros_like(nodes)
             side[sample, inputs.pair] = self.edge_encoder(inputs.edge[:, -2:])
             nodes = nodes + side
+        return nodes
+
+    def directed_edges(self, inputs: Inputs) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        batch, n_nodes, _ = inputs.node.shape
+        from_bus = self.old_edge_index[0].expand(batch, -1)
+        to_bus = self.old_edge_index[1].expand(batch, -1)
+        attributes = inputs.edge
+        if self.new_edge_messages:
+            from_bus = torch.cat((from_bus, inputs.message_pair), dim=1)
+            to_bus = torch.cat((to_bus, torch.full_like(inputs.message_pair, n_nodes - 1)), dim=1)
+        else:
+            attributes = attributes[:, :self.old_edge_index.shape[1]]
+        offset = torch.arange(batch, device=inputs.node.device)[:, None] * n_nodes
+        source = (torch.cat((from_bus, to_bus), dim=1) + offset).flatten()
+        destination = (torch.cat((to_bus, from_bus), dim=1) + offset).flatten()
+        directed = torch.cat((attributes, attributes * self.reverse_sign), dim=1)
+        edge = self.edge_encoder(directed).flatten(0, 1)
+        return edge, source, destination
+
+    def forward(self, inputs: Inputs) -> torch.Tensor:
+        nodes = self.encode_nodes(inputs)
         if self.local_messages:
-            from_bus = self.old_edge_index[0].expand(batch, -1)
-            to_bus = self.old_edge_index[1].expand(batch, -1)
-            attributes = inputs.edge
-            if self.new_edge_messages:
-                from_bus = torch.cat((from_bus, inputs.message_pair), dim=1)
-                to_bus = torch.cat((to_bus, torch.full_like(inputs.message_pair, n_nodes - 1)), dim=1)
-            else:
-                attributes = attributes[:, :self.old_edge_index.shape[1]]
-            offset = torch.arange(batch, device=nodes.device)[:, None] * n_nodes
-            source = (torch.cat((from_bus, to_bus), dim=1) + offset).flatten()
-            destination = (torch.cat((to_bus, from_bus), dim=1) + offset).flatten()
-            directed = torch.cat((attributes, attributes * self.reverse_sign), dim=1)
-            edge = self.edge_encoder(directed).flatten(0, 1)
+            edge, source, destination = self.directed_edges(inputs)
         else:
             source = destination = edge = None
         for layer in self.layers:
