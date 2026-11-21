@@ -25,3 +25,5 @@ The case files come from [PGLib-OPF v23.07](https://github.com/power-grid-lib/pg
 The [GINE depth experiment](docs/experiment-results/gine_depth_118/README.md) records the 5-layer and 8-layer results, input verification, and reproduction commands.
 
 The [118-bus model comparison](docs/experiment-results/118-bus-model-comparison.md) includes the independent graph baselines, paired uncertainty intervals, and high-load sensitivity results.
+
+The [GraphGPS shared-query control](docs/experiment-results/shared-query-118.md) compares per-node queries with a single learned global summary.
