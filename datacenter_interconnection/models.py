@@ -284,6 +284,7 @@ class GraphModel(nn.Module):
         local_messages: bool,
         new_edge_messages: bool = True,
         retain_new_line_inputs: bool = False,
+        layers: int = 3,
     ):
         super().__init__()
         self.register_buffer("old_edge_index", edge_index.clone(), persistent=False)
@@ -295,7 +296,7 @@ class GraphModel(nn.Module):
         self.node_encoder = nn.Linear(node_dim, hidden)
         self.edge_encoder = nn.Linear(edge_dim, hidden)
         self.layers = nn.ModuleList(
-            GraphLayer(hidden, global_attention, local_messages) for _ in range(3)
+            GraphLayer(hidden, global_attention, local_messages) for _ in range(layers)
         )
         self.head = nn.Sequential(nn.Linear(hidden, hidden), nn.GELU(), nn.Linear(hidden, 1))
         self.local_messages = local_messages
@@ -335,6 +336,7 @@ class GraphModel(nn.Module):
 
 def make_model(
     name: str, dataset: Dataset, hidden: int, retain_new_line_inputs: bool = False,
+    layers: int = 3,
 ) -> nn.Module:
     node_dim = dataset.old_node.shape[-1] + 3
     edge_dim = dataset.edge_dim
@@ -350,6 +352,7 @@ def make_model(
             local_messages=name != "global_only",
             new_edge_messages=name != "no_new_edge_messages",
             retain_new_line_inputs=retain_new_line_inputs,
+            layers=layers,
         )
     return model.to(dataset.device)
 
@@ -416,7 +419,7 @@ def train(
     seed = args.seed + 9973 * fold
     torch.manual_seed(seed)
     permutation = torch.Generator().manual_seed(seed)
-    model = make_model(name, dataset, args.hidden, args.retain_new_line_inputs)
+    model = make_model(name, dataset, args.hidden, args.retain_new_line_inputs, args.layers)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-4)
     loss_fn = nn.SmoothL1Loss()
     rewired = name == "rewired_gps"
@@ -482,6 +485,7 @@ def train(
             "edge_scale": scale.edge_scale.cpu(),
             "best_epoch": best_epoch,
             "hidden": args.hidden,
+            "layers": args.layers,
             "model": name,
             "retain_new_line_inputs": args.retain_new_line_inputs,
         },
@@ -490,6 +494,7 @@ def train(
     os.replace(temp, checkpoint)
     return prediction, {
         "seed": seed,
+        "layers": args.layers,
         "parameter_count": n_params,
         "epochs_run": epochs_run,
         "best_epoch": best_epoch,
@@ -634,6 +639,7 @@ def main() -> None:
     parser.add_argument("--patience", type=int, default=10)
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--hidden", type=int, default=64)
+    parser.add_argument("--layers", type=int, default=3, help="Number of graph propagation layers.")
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--rewire-seed", type=int, help="Fix the rewired endpoint mapping independently of training.")
     parser.add_argument("--threads", type=int, default=4)
@@ -644,7 +650,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.hidden < 4 or args.hidden % 4:
         parser.error("--hidden must be a positive multiple of four for attention heads.")
-    if min(args.epochs, args.batch_size, args.threads, args.patience) < 1 or args.folds < 2:
+    if min(args.epochs, args.batch_size, args.threads, args.patience, args.layers) < 1 or args.folds < 2:
         parser.error("Training sizes must be positive, and --folds must be at least two.")
     if args.fold is not None and not 0 <= args.fold < args.folds:
         parser.error("--fold is outside the range of zero-based fold indices.")
@@ -669,7 +675,7 @@ def main() -> None:
     config = {
         key: getattr(args, key)
         for key in (
-            "models", "epochs", "patience", "batch_size", "hidden", "seed",
+            "models", "epochs", "patience", "batch_size", "hidden", "layers", "seed",
             "learning_rate", "folds", "precision", "target", "rewire_seed", "retain_new_line_inputs",
         )
     }
