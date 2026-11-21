@@ -26,6 +26,7 @@ MODEL_KEYS = {
     "gdt": "pred_gdt",
     "hom_mpnn": "pred_hom_mpnn",
     "gps": "pred_graphgps",
+    "gps_shared_query": "pred_gps_shared_query",
     "rewired_gps": "pred_corrupt_graphgps",
     "no_new_edge_messages": "pred_no_new_edge_messages",
     "global_only": "pred_global_only",
@@ -246,8 +247,11 @@ class GINELayer(nn.Module):
 
 
 class GraphLayer(nn.Module):
-    def __init__(self, hidden: int, global_attention: bool, local_messages: bool):
+    def __init__(
+        self, hidden: int, global_attention: bool, local_messages: bool, shared_query: bool = False,
+    ):
         super().__init__()
+        self.shared_query = shared_query
         self.local = GINELayer(hidden) if local_messages else None
         self.attention = (
             nn.MultiheadAttention(hidden, 4, dropout=0.1, batch_first=True)
@@ -273,7 +277,10 @@ class GraphLayer(nn.Module):
             local = self.local(nodes, edge, source, destination)
             joined = self.local_norm(nodes + self.dropout(local))
         if self.attention is not None:
-            attention, _ = self.attention(nodes, nodes, nodes, need_weights=False)
+            query = nodes.mean(dim=1, keepdim=True) if self.shared_query else nodes
+            attention, _ = self.attention(query, nodes, nodes, need_weights=False)
+            if self.shared_query:
+                attention = attention.expand_as(nodes)
             joined = joined + self.global_norm(nodes + self.dropout(attention))
         return self.output_norm(joined + self.dropout(self.feedforward(joined)))
 
@@ -290,6 +297,7 @@ class GraphModel(nn.Module):
         new_edge_messages: bool = True,
         retain_new_line_inputs: bool = False,
         layers: int = 3,
+        shared_query: bool = False,
     ):
         super().__init__()
         self.register_buffer("old_edge_index", edge_index.clone(), persistent=False)
@@ -301,7 +309,7 @@ class GraphModel(nn.Module):
         self.node_encoder = nn.Linear(node_dim, hidden)
         self.edge_encoder = nn.Linear(edge_dim, hidden)
         self.layers = nn.ModuleList(
-            GraphLayer(hidden, global_attention, local_messages) for _ in range(layers)
+            GraphLayer(hidden, global_attention, local_messages, shared_query) for _ in range(layers)
         )
         self.head = nn.Sequential(nn.Linear(hidden, hidden), nn.GELU(), nn.Linear(hidden, 1))
         self.local_messages = local_messages
@@ -538,6 +546,7 @@ def make_model(
             new_edge_messages=name != "no_new_edge_messages",
             retain_new_line_inputs=retain_new_line_inputs,
             layers=0 if gated else layers,
+            shared_query=name == "gps_shared_query",
         )
         if gated:
             model.layers = nn.ModuleList(
