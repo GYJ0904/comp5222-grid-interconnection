@@ -5,14 +5,14 @@ The target is the nodal price difference between Dual and Split-Load for the 118
 | Method | Parameters | Normal MAE | High-load MAE | High-load median | High-load P95 |
 |---|---:|---:|---:|---:|---:|
 | Zero change | 0 | 0.888 | 23.585 | 7.339 | 51.800 |
-| GINE, 3 layers | 81,156 | 1.038 | 22.728 | 7.763 | 40.752 |
+| GINE, 3 layers | 81,156 | 1.046 | 22.997 | 7.747 | 43.415 |
 | GINE, 5 layers | 131,462 | 1.038 | 22.699 | 7.896 | 42.256 |
 | GINE, 8 layers | 206,921 | 1.063 | 22.725 | 7.760 | 41.958 |
 | Local ResGated | 133,621 | 1.034 | 22.251 | 7.991 | 38.584 |
 | ResGated + global mean | 133,621 | 1.072 | 21.968 | 7.251 | 41.938 |
 | GDT, task-adapted | 131,209 | 1.017 | 21.795 | 7.308 | 38.750 |
 | Hom-MPNN, 5 layers (adapted) | 132,301 | 1.163 | 21.895 | 8.092 | 36.170 |
-| GraphGPS, 3 layers | 131,460 | 1.022 | 20.931 | 7.789 | 32.552 |
+| GraphGPS, 3 layers | 131,460 | 0.993 | 20.967 | 7.784 | 32.886 |
 
 The two MAE columns weight endpoint pairs equally. The median and P95 weight test scenarios equally and use each scenario's average error across seeds.
 
@@ -20,12 +20,14 @@ The two MAE columns weight endpoint pairs equally. The median and P95 weight tes
 
 | Reference | Candidate | MAE reduction | 95% interval |
 |---|---|---:|---:|
-| GINE, 5 layers | GraphGPS, 3 layers | +1.768 | [+1.302, +2.228] |
-| Hom-MPNN, 5 layers (adapted) | GraphGPS, 3 layers | +0.964 | [+0.669, +1.246] |
+| GINE, 3 layers | GraphGPS, 3 layers | +2.030 | [+1.521, +2.515] |
+| GINE, 5 layers | GraphGPS, 3 layers | +1.732 | [+1.230, +2.214] |
+| GINE, 8 layers | GraphGPS, 3 layers | +1.758 | [+1.275, +2.223] |
+| Hom-MPNN, 5 layers (adapted) | GraphGPS, 3 layers | +0.928 | [+0.580, +1.238] |
 | GINE, 5 layers | Hom-MPNN, 5 layers (adapted) | +0.804 | [+0.498, +1.121] |
 | Local ResGated | ResGated + global mean | +0.283 | [-0.041, +0.611] |
-| ResGated + global mean | GraphGPS, 3 layers | +1.036 | [+0.575, +1.499] |
-| GDT, task-adapted | GraphGPS, 3 layers | +0.864 | [+0.518, +1.209] |
+| ResGated + global mean | GraphGPS, 3 layers | +1.001 | [+0.506, +1.479] |
+| GDT, task-adapted | GraphGPS, 3 layers | +0.828 | [+0.459, +1.201] |
 | ResGated + global mean | GDT, task-adapted | +0.173 | [-0.123, +0.464] |
 
 Positive values favor the candidate. The paired bootstrap resamples the 360 endpoint groups after averaging errors across seeds.
@@ -37,22 +39,29 @@ The primary comparison uses all 23,710 paired-feasible high-load scenarios. This
 | Method | High-load MAE on full set | High-load MAE with tail excluded |
 |---|---:|---:|
 | Zero change | 23.585 | 16.100 |
-| GINE, 3 layers | 22.728 | 15.244 |
+| GINE, 3 layers | 22.997 | 15.514 |
 | GINE, 5 layers | 22.699 | 15.216 |
 | GINE, 8 layers | 22.725 | 15.243 |
 | Local ResGated | 22.251 | 14.767 |
 | ResGated + global mean | 21.968 | 14.488 |
 | GDT, task-adapted | 21.795 | 14.314 |
 | Hom-MPNN, 5 layers (adapted) | 21.895 | 14.415 |
-| GraphGPS, 3 layers | 20.931 | 13.450 |
+| GraphGPS, 3 layers | 20.967 | 13.487 |
 
 ## Training and model variants
 
 - Both ResGated models use three layers, identical width and parameter count. The pooled model broadcasts a graph mean following each local gated update.
 - GDT uses three node-token attention blocks with a learned bias from directed line descriptors and shortest-path distance on the edited graph. Parallel line bias terms are summed.
 - Hom-MPNN uses five local layers, a width of 60, and updates directed line embeddings before aggregating at buses. The existing encoders and regression head are shared with the grid experiment and all 118 original buses are scored.
-- Hom-MPNN, ResGated, and GDT ran on HPC4 with the frozen GINE folds. The team handoff supplies the saved GraphGPS and GINE-3 predictions from another system. Test row identities and price labels match exactly across runs. Compare accuracy using these paired results. A common-device run is needed for an end-to-end timing comparison.
-- HPC4 training job IDs: 2343342, 2343343, 2343390.
+- The test scenarios and their price labels match exactly across runs.
+- HPC4 training job IDs: 2340011, 2340012, 2343342, 2343343, 2343390, 2343611.
+
+The main table uses all HPC4 fits. The three-layer fits used the same training file, frozen folds, input files, PyTorch version, precision and GPU model as the five- and eight-layer fits.
+
+| Three-layer method | Archived teammate high-load MAE | Matched HPC4 high-load MAE |
+|---|---:|---:|
+| GINE, 3 layers | 22.728 | 22.997 |
+| GraphGPS, 3 layers | 20.931 | 20.967 |
 
 ## Earlier five-fold comparison with Flat MLP
 

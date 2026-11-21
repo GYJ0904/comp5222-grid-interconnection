@@ -31,7 +31,7 @@ The archived audit aligned all five train, validation and test group lists and a
 
 ## Scope of the evidence
 
-The archived comparison supports an accuracy comparison on the same data. The GraphGPS and three-layer GINE predictions come from a different training environment. A common-environment rerun of these two models would strengthen the final comparison and enable consistent runtime measurements. Keep these archived results with their original provenance.
+The archived comparison supports an accuracy comparison on the same data. The GraphGPS and three-layer GINE predictions come from a different training environment. The [current model comparison](../118-bus-model-comparison.md) uses the matched HPC4 rerun of both three-layer models. The table above records the original cross-environment comparison.
 
 The evaluation covers unseen endpoint pairs within the sampled operating backgrounds on this fixed grid. Claims about new operating backgrounds or different grids require additional splits. All retained cases, including the extreme high-load labels, contribute to the main result. The original report also includes a sensitivity calculation excluding the complete bus-12/35 endpoint pair. That calculation differs from excluding only the 11 most extreme scenarios.
 
