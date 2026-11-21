@@ -1,0 +1,37 @@
+{
+  "project": "https://github.com/GYJ0904/comp5222-grid-interconnection",
+  "base_commit": "002ed54bb5c24af9e115a8b9920fef530a1f41a1",
+  "training_code_archive_commit": "8b5fef8640b168e7941c00c8aecddf8a9d496207",
+  "commit_created_after_training": true,
+  "training_file_sha256": "c10c44dedeb1f2adb5feb5a1d18937f5b82e114daf673f0fb56b51347b5a7c01",
+  "hpc4_directory": "/scratch/nxuah/comp5222-grid-depth.69kr4y",
+  "jobs": {
+    "gine5": 2340011,
+    "gine8": 2340012,
+    "data": 2340010,
+    "paired_audit": 2340303
+  },
+  "archive_date_hong_kong": "2026-11-21",
+  "input_file_comparison": {
+    "endpoint_assignments_match_all_five_archived_folds": true,
+    "nominal_and_api_paired_feasible_counts": [
+      51840,
+      23710
+    ],
+    "archived_nominal_and_api_counts": [
+      51840,
+      23710
+    ],
+    "api_pairs_with_different_feasible_counts": 0,
+    "reconstructed_data_sha256": "50193bf91cff568823b186b55be3e8bbec0acd4d33b8a93cd63a3e915c445dd8",
+    "archived_data_sha256": "238d483153b1c398a6808379060dee1f987b674493292fb8a6958ae758c62add",
+    "exact_dataset_file_match": false
+  },
+  "training_environment": {
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "torch": "2.3.0+cu121",
+    "cuda": "12.1",
+    "driver": "570.211.01"
+  },
+  "raw_predictions": "results/hpc4-gine-depth-20261120/gine-{5,8}/seed_{13,42,2026}/fold_{0..4}.npz"
+}

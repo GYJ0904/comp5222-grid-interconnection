@@ -1,0 +1,1133 @@
+{
+  "fingerprint": "77d250fd8ef02e02cbcbf3d1252b1062f4bb1511603b246d233d083fad0b4291",
+  "target": "path",
+  "fold": 3,
+  "training_seed": 42,
+  "rewire_seed": 13,
+  "retain_new_line_inputs": true,
+  "training_groups": [
+    325,
+    157,
+    293,
+    215,
+    188,
+    206,
+    223,
+    75,
+    65,
+    2,
+    37,
+    100,
+    0,
+    109,
+    146,
+    210,
+    301,
+    187,
+    76,
+    185,
+    45,
+    159,
+    115,
+    8,
+    13,
+    27,
+    334,
+    350,
+    213,
+    38,
+    93,
+    296,
+    98,
+    129,
+    122,
+    113,
+    179,
+    32,
+    306,
+    282,
+    336,
+    338,
+    97,
+    57,
+    254,
+    320,
+    3,
+    143,
+    199,
+    87,
+    349,
+    169,
+    233,
+    102,
+    343,
+    6,
+    112,
+    268,
+    138,
+    218,
+    184,
+    52,
+    327,
+    232,
+    104,
+    190,
+    80,
+    142,
+    99,
+    1,
+    72,
+    66,
+    270,
+    191,
+    226,
+    238,
+    19,
+    207,
+    305,
+    251,
+    18,
+    265,
+    300,
+    153,
+    274,
+    95,
+    348,
+    317,
+    275,
+    347,
+    337,
+    83,
+    41,
+    221,
+    359,
+    150,
+    133,
+    114,
+    259,
+    299,
+    313,
+    170,
+    203,
+    71,
+    135,
+    205,
+    180,
+    240,
+    58,
+    277,
+    47,
+    175,
+    214,
+    48,
+    358,
+    77,
+    152,
+    248,
+    96,
+    324,
+    29,
+    204,
+    326,
+    252,
+    352,
+    88,
+    244,
+    78,
+    128,
+    267,
+    256,
+    40,
+    329,
+    335,
+    120,
+    331,
+    261,
+    106,
+    318,
+    229,
+    162,
+    269,
+    345,
+    250,
+    91,
+    328,
+    319,
+    237,
+    54,
+    315,
+    141,
+    278,
+    283,
+    310,
+    14,
+    30,
+    202,
+    21,
+    186,
+    85,
+    154,
+    148,
+    68,
+    198,
+    227,
+    302,
+    332,
+    176,
+    220,
+    53,
+    111,
+    182,
+    51,
+    330,
+    341,
+    260,
+    193,
+    284,
+    132,
+    156,
+    4,
+    117,
+    308,
+    69,
+    249,
+    92,
+    39,
+    9,
+    354,
+    239,
+    67,
+    131,
+    257,
+    342,
+    61,
+    297,
+    263,
+    151,
+    22,
+    42,
+    266,
+    161,
+    290,
+    171,
+    356,
+    137,
+    201,
+    163,
+    35,
+    262,
+    281,
+    121,
+    86,
+    295,
+    339,
+    50,
+    103,
+    294,
+    177,
+    219,
+    16,
+    165,
+    258,
+    36,
+    144,
+    79,
+    55,
+    323,
+    7,
+    212,
+    26,
+    118,
+    10,
+    245,
+    357,
+    70,
+    211,
+    123,
+    172,
+    44,
+    209,
+    17,
+    25,
+    31,
+    108
+  ],
+  "validation_groups": [
+    351,
+    134,
+    285,
+    174,
+    130,
+    255,
+    105,
+    355,
+    63,
+    234,
+    101,
+    140,
+    73,
+    46,
+    28,
+    145,
+    167,
+    11,
+    286,
+    197,
+    230,
+    231,
+    124,
+    246,
+    178,
+    60,
+    136,
+    33,
+    307,
+    303,
+    81,
+    200,
+    155,
+    291,
+    12,
+    243,
+    173,
+    56,
+    316,
+    280,
+    273,
+    314,
+    224
+  ],
+  "evaluation_groups": [
+    225,
+    264,
+    110,
+    189,
+    49,
+    322,
+    183,
+    289,
+    311,
+    168,
+    217,
+    288,
+    271,
+    15,
+    107,
+    344,
+    160,
+    228,
+    353,
+    23,
+    24,
+    158,
+    276,
+    149,
+    34,
+    164,
+    139,
+    216,
+    340,
+    333,
+    89,
+    292,
+    309,
+    279,
+    5,
+    298,
+    222,
+    84,
+    247,
+    119,
+    287,
+    192,
+    125,
+    312,
+    208,
+    235,
+    147,
+    321,
+    236,
+    181,
+    64,
+    241,
+    59,
+    126,
+    20,
+    253,
+    62,
+    74,
+    43,
+    90,
+    195,
+    82,
+    94,
+    194,
+    196,
+    127,
+    116,
+    304,
+    272,
+    166,
+    346,
+    242
+  ],
+  "coverage": {
+    "candidate_rows": 20736,
+    "dual_feasible_rows": 15321,
+    "paired_feasible_rows": 15226,
+    "candidate_pairs": 72,
+    "dual_feasible_pairs": 72,
+    "paired_feasible_pairs": 72,
+    "by_profile": {
+      "pglib_opf_case118_ieee": {
+        "candidate_rows": 10368,
+        "dual_feasible_rows": 10368,
+        "paired_feasible_rows": 10368
+      },
+      "pglib_opf_case118_ieee__api": {
+        "candidate_rows": 10368,
+        "dual_feasible_rows": 4953,
+        "paired_feasible_rows": 4858
+      }
+    },
+    "by_pair": [
+      {
+        "pair_id": 5,
+        "buses": [
+          1,
+          115
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 15,
+        "buses": [
+          4,
+          16
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 211,
+        "paired_feasible_rows": 211
+      },
+      {
+        "pair_id": 20,
+        "buses": [
+          4,
+          118
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 184,
+        "paired_feasible_rows": 184
+      },
+      {
+        "pair_id": 23,
+        "buses": [
+          5,
+          21
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 207,
+        "paired_feasible_rows": 207
+      },
+      {
+        "pair_id": 24,
+        "buses": [
+          5,
+          62
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 197,
+        "paired_feasible_rows": 197
+      },
+      {
+        "pair_id": 34,
+        "buses": [
+          7,
+          96
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 214,
+        "paired_feasible_rows": 212
+      },
+      {
+        "pair_id": 43,
+        "buses": [
+          12,
+          31
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 49,
+        "buses": [
+          13,
+          16
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 59,
+        "buses": [
+          14,
+          71
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 198,
+        "paired_feasible_rows": 198
+      },
+      {
+        "pair_id": 62,
+        "buses": [
+          15,
+          22
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 202,
+        "paired_feasible_rows": 202
+      },
+      {
+        "pair_id": 64,
+        "buses": [
+          16,
+          43
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 209,
+        "paired_feasible_rows": 209
+      },
+      {
+        "pair_id": 74,
+        "buses": [
+          19,
+          46
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 82,
+        "buses": [
+          20,
+          67
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 84,
+        "buses": [
+          20,
+          98
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 212,
+        "paired_feasible_rows": 212
+      },
+      {
+        "pair_id": 89,
+        "buses": [
+          21,
+          95
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 208,
+        "paired_feasible_rows": 208
+      },
+      {
+        "pair_id": 90,
+        "buses": [
+          21,
+          101
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 214,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 94,
+        "buses": [
+          22,
+          86
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 214,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 107,
+        "buses": [
+          24,
+          93
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 207,
+        "paired_feasible_rows": 207
+      },
+      {
+        "pair_id": 110,
+        "buses": [
+          25,
+          29
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 116,
+        "buses": [
+          27,
+          47
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 119,
+        "buses": [
+          27,
+          86
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 125,
+        "buses": [
+          28,
+          61
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 126,
+        "buses": [
+          28,
+          82
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 127,
+        "buses": [
+          28,
+          97
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 213,
+        "paired_feasible_rows": 212
+      },
+      {
+        "pair_id": 139,
+        "buses": [
+          31,
+          114
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 147,
+        "buses": [
+          33,
+          111
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 210,
+        "paired_feasible_rows": 210
+      },
+      {
+        "pair_id": 149,
+        "buses": [
+          34,
+          37
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 214,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 158,
+        "buses": [
+          35,
+          110
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 160,
+        "buses": [
+          36,
+          83
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 214,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 164,
+        "buses": [
+          37,
+          86
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 166,
+        "buses": [
+          37,
+          100
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 168,
+        "buses": [
+          39,
+          79
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 213,
+        "paired_feasible_rows": 213
+      },
+      {
+        "pair_id": 181,
+        "buses": [
+          43,
+          45
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 183,
+        "buses": [
+          43,
+          67
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 189,
+        "buses": [
+          44,
+          105
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 192,
+        "buses": [
+          45,
+          62
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 194,
+        "buses": [
+          45,
+          103
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 195,
+        "buses": [
+          45,
+          115
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 196,
+        "buses": [
+          46,
+          67
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 208,
+        "buses": [
+          49,
+          50
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 216,
+        "buses": [
+          50,
+          93
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 215,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 217,
+        "buses": [
+          50,
+          97
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 222,
+        "buses": [
+          52,
+          61
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 225,
+        "buses": [
+          53,
+          54
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 228,
+        "buses": [
+          53,
+          114
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 235,
+        "buses": [
+          55,
+          57
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 236,
+        "buses": [
+          55,
+          78
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 241,
+        "buses": [
+          56,
+          58
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 242,
+        "buses": [
+          56,
+          82
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 247,
+        "buses": [
+          57,
+          73
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 208
+      },
+      {
+        "pair_id": 253,
+        "buses": [
+          58,
+          105
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 264,
+        "buses": [
+          61,
+          89
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 271,
+        "buses": [
+          62,
+          100
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 272,
+        "buses": [
+          62,
+          112
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 198
+      },
+      {
+        "pair_id": 276,
+        "buses": [
+          67,
+          90
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 204
+      },
+      {
+        "pair_id": 279,
+        "buses": [
+          69,
+          116
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 287,
+        "buses": [
+          72,
+          75
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 205,
+        "paired_feasible_rows": 192
+      },
+      {
+        "pair_id": 288,
+        "buses": [
+          72,
+          95
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 208,
+        "paired_feasible_rows": 208
+      },
+      {
+        "pair_id": 289,
+        "buses": [
+          72,
+          97
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 208,
+        "paired_feasible_rows": 208
+      },
+      {
+        "pair_id": 292,
+        "buses": [
+          73,
+          99
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 210
+      },
+      {
+        "pair_id": 298,
+        "buses": [
+          75,
+          76
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 186,
+        "paired_feasible_rows": 186
+      },
+      {
+        "pair_id": 304,
+        "buses": [
+          77,
+          79
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 208,
+        "paired_feasible_rows": 208
+      },
+      {
+        "pair_id": 309,
+        "buses": [
+          79,
+          86
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 311,
+        "buses": [
+          80,
+          82
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 214,
+        "paired_feasible_rows": 213
+      },
+      {
+        "pair_id": 312,
+        "buses": [
+          80,
+          92
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 206,
+        "paired_feasible_rows": 206
+      },
+      {
+        "pair_id": 321,
+        "buses": [
+          85,
+          99
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 322,
+        "buses": [
+          86,
+          104
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 215,
+        "paired_feasible_rows": 215
+      },
+      {
+        "pair_id": 333,
+        "buses": [
+          93,
+          117
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 340,
+        "buses": [
+          95,
+          106
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 211,
+        "paired_feasible_rows": 211
+      },
+      {
+        "pair_id": 344,
+        "buses": [
+          96,
+          115
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 214
+      },
+      {
+        "pair_id": 346,
+        "buses": [
+          98,
+          111
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 216
+      },
+      {
+        "pair_id": 353,
+        "buses": [
+          105,
+          118
+        ],
+        "candidate_rows": 288,
+        "dual_feasible_rows": 216,
+        "paired_feasible_rows": 203
+      }
+    ]
+  },
+  "profile_names": [
+    "pglib_opf_case118_ieee",
+    "pglib_opf_case118_ieee__api"
+  ],
+  "models": {
+    "gine": {
+      "seed": 29961,
+      "layers": 5,
+      "parameter_count": 131462,
+      "epochs_run": 15,
+      "best_epoch": 5,
+      "validation_mae": 5.768346786499023,
+      "duration_seconds": 52.86952731800557,
+      "device": "cuda:0",
+      "mixed_precision": "bfloat16"
+    }
+  }
+}

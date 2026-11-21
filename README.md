@@ -21,3 +21,5 @@ We compare two DC optimal power flow (DC-OPF) scenarios with identical demand an
 | [`scripts/windows/`](scripts/windows/) | Windows launchers for the same workflows |
 
 The case files come from [PGLib-OPF v23.07](https://github.com/power-grid-lib/pglib-opf/tree/v23.07).
+
+The [GINE depth experiment](docs/experiment-results/gine_depth_118/README.md) records the 5-layer and 8-layer results, input verification, and reproduction commands.

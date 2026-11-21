@@ -5,3 +5,7 @@ __pycache__/
 results/
 *.pt
 *.npz
+
+!docs/
+!docs/experiment-results/gine_depth_118/scenario_errors.npz
+!docs/experiment-results/gine_depth_118/SHA256SUMS.txt
