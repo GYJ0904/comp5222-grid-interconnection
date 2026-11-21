@@ -43,8 +43,8 @@ Each learned configuration uses five folds and three training seeds, for 15 fits
 | GINE, 8 layers | Width 64, tests greater local depth and capacity | 206,921 | 1.063 | 22.725 | 7.760 | 41.958 |
 | Local ResGated | 3 layers, width 68, gated message passing along lines | 133,621 | 1.034 | 22.251 | 7.991 | 38.584 |
 | ResGated + global mean | Same local model, broadcasts the graph mean at each layer | 133,621 | 1.072 | 21.968 | 7.251 | 41.938 |
-| GDT (adapted) | 3 layers, width 64, attention biased by line features and graph distance | 131,209 | 1.017 | 21.795 | 7.308 | 38.750 |
-| Hom-MPNN (adapted) | 5 layers, width 60, updates line embeddings before aggregating at buses | 132,301 | 1.163 | 21.895 | 8.092 | 36.170 |
+| GDT | 3 layers, width 64, attention biased by line features and graph distance | 131,209 | 1.017 | 21.795 | 7.308 | 38.750 |
+| Hom-MPNN | 5 layers, width 60, updates line embeddings before aggregating at buses | 132,301 | 1.163 | 21.895 | 8.092 | 36.170 |
 | GraphGPS | 3 layers, width 64, with parallel GINE and four-head global attention in each layer | 131,460 | 0.993 | 20.967 | 7.784 | 32.886 |
 
 GraphGPS has the lowest high-load pair-weighted MAE and scenario P95. Zero has the lowest normal-profile MAE, and ResGated + global mean has the lowest high-load scenario median. Compared with Flat MLP, GraphGPS reduces high-load pair-weighted MAE by 0.726 USD/MWh, with a 95% paired interval of [0.350, 1.094]. [Full model comparison](experiment-results/118-bus-model-comparison.md) · [Per-seed scores and paired intervals](experiment-results/118-bus-model-comparison.json)
