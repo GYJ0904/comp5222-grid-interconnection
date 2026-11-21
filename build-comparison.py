@@ -161,9 +161,17 @@ def write_markdown(path, report):
         "the saved GraphGPS and GINE-3 predictions from another system. Test row identities and price "
         "labels match exactly across runs. Compare accuracy using these paired results. A common-device "
         "run is needed for an end-to-end timing comparison.",
-        "- In the earlier five-fold experiment with a single training run per fold, Flow-informed Flat "
-        "MLP (440,310 parameters) scored 1.420 and 21.733 on the normal and high-load profiles. "
-        "The comparably configured Flow-informed GraphGPS scored 0.994 and 21.035.",
+        f"- HPC4 training job IDs: {', '.join(map(str, report['hpc4_jobs']))}.",
+        "",
+        "## Earlier five-fold comparison with Flat MLP",
+        "",
+        "Both rows use preconnection flow features and one training run per fold. "
+        "The results come from the earlier experiment configuration.",
+        "",
+        "| Method | Parameters | Normal MAE | High-load MAE |",
+        "|---|---:|---:|---:|",
+        "| Flow-informed Flat MLP | 440,310 | 1.420 | 21.733 |",
+        "| Flow-informed GraphGPS | 131,460 | 0.994 | 21.035 |",
         "",
         "[Hom-MPNN, Rajaei et al.](https://arxiv.org/html/2510.20591v2#S3.SS3) · "
         "[ResGated power-flow benchmark](https://arxiv.org/html/2610.38985v1) · "
