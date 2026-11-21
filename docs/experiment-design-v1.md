@@ -1,12 +1,14 @@
 # COMP5222 Experiment Design — IEEE 118-Bus Interconnection
 
+2026-11-21 · [中文版](experiment-design-v1.zh.md)
+
 ## 1. Prediction task and data splits
 
 Given the preconnection grid state, the planned data center demand, two candidate connection buses, and the proposed line parameters, predict the signed difference in locational marginal price (LMP) at each of the 118 original buses, in USD/MWh.
 
 **Target = LMP under Dual − LMP under Split-Load**
 
-Dual adds a data center bus and two lines. Split-Load keeps the original grid and allocates the same added demand to the two endpoints in proportion to the proposed lines' DC susceptances. Solve DC optimal power flow (DC-OPF) under both configurations for the same operating background, endpoint pair, line design, and added demand. The postconnection solves determine feasibility and supply the target prices.
+Dual adds a data center bus and two lines. Split-Load keeps the original grid and allocates the same added demand to the two endpoints in proportion to the proposed lines' DC susceptances. Solve DC optimal power flow (DC-OPF) under both configurations for the same operating background, endpoint pair, line design, and added demand. The postconnection solves determine feasibility and supply the target prices. Under the linear DC flow equations, eliminating the new bus gives the same endpoint demand allocation plus an equivalent path between the endpoints. Split-Load therefore provides a reference with the same added demand on the original topology. [Flow calculation](../datacenter_interconnection/flow_features.py)
 
 | Item | Protocol |
 |---|---|
@@ -41,13 +43,13 @@ Each learned configuration uses five folds and three training seeds, for 15 fits
 | GINE, 8 layers | Width 64, tests greater local depth and capacity | 206,921 | 1.063 | 22.725 | 7.760 | 41.958 |
 | Local ResGated | 3 layers, width 68, gated message passing along lines | 133,621 | 1.034 | 22.251 | 7.991 | 38.584 |
 | ResGated + global mean | Same local model, broadcasts the graph mean at each layer | 133,621 | 1.072 | 21.968 | 7.251 | 41.938 |
-| GDT | 3 layers, width 64, attention biased by line features and graph distance | 131,209 | 1.017 | 21.795 | 7.308 | 38.750 |
-| Hom-MPNN | 5 layers, width 60, updates line embeddings before aggregating at buses | 132,301 | 1.163 | 21.895 | 8.092 | 36.170 |
+| GDT (adapted) | 3 layers, width 64, attention biased by line features and graph distance | 131,209 | 1.017 | 21.795 | 7.308 | 38.750 |
+| Hom-MPNN (adapted) | 5 layers, width 60, updates line embeddings before aggregating at buses | 132,301 | 1.163 | 21.895 | 8.092 | 36.170 |
 | GraphGPS | 3 layers, width 64, with parallel GINE and four-head global attention in each layer | 131,460 | 0.993 | 20.967 | 7.784 | 32.886 |
 
 GraphGPS has the lowest high-load pair-weighted MAE and scenario P95. Zero has the lowest normal-profile MAE, and ResGated + global mean has the lowest high-load scenario median. Compared with Flat MLP, GraphGPS reduces high-load pair-weighted MAE by 0.726 USD/MWh, with a 95% paired interval of [0.350, 1.094]. [Full model comparison](experiment-results/118-bus-model-comparison.md) · [Per-seed scores and paired intervals](experiment-results/118-bus-model-comparison.json)
 
-The results compare these specific configurations at a common training budget. Parameter counts are reported explicitly. GINE-3 matches the depth of the GraphGPS local branch, GINE-5 matches its parameter budget, and GINE-8 tests further increases in local depth and capacity. Flat MLP retains its established, larger configuration. ResGated, GDT, and Hom-MPNN are adapted to this regression task.
+The core comparison uses Zero to measure the cost of ignoring the price difference and Flat MLP to test the value of the GraphGPS architecture given the same physical inputs. GINE-3 controls for local depth and GINE-5 for parameter count. GINE-8, ResGated, GDT and Hom-MPNN broaden the comparison at the stated training budget. The adapted GDT uses distance and line features from the candidate graph to bias attention. The adapted Hom-MPNN updates lines and buses using the shared inputs and predicts the same 118 price differences. [Model implementations](../datacenter_interconnection/models.py)
 
 ## 4. Ablations
 
@@ -57,14 +59,16 @@ The results compare these specific configurations at a common training budget. P
 |---|---|---|
 | Local depth and global attention | Compare GraphGPS with GINE at 3, 5, and 8 layers. All use width 64. The 3-layer control matches local depth. The 5-layer control matches parameter count. | On high load, GraphGPS reduces MAE by 2.030 [1.521, 2.515] versus GINE-3 and by 1.732 [1.230, 2.214] versus GINE-5. Brackets show 95% paired intervals. [Model comparison](experiment-results/118-bus-model-comparison.md) |
 | Global mean in ResGated | Keep local layers, width, and parameter count fixed. After each local update, the enhanced variant broadcasts the mean of the 119 bus representations. | High-load MAE decreases by 0.283 [−0.041, 0.611]. This interval crosses zero. Comparing this variant to GraphGPS changes both the local operator and the global aggregation mechanism. [Model comparison](experiment-results/118-bus-model-comparison.md) |
-| Local messages on the two new lines | Compare correct endpoints, fixed rewiring to other buses (rewiring seed 13), and disabling messages in both directions on the two new lines. Keep actual endpoint inputs, new line descriptors, flow features, existing line messages, global attention, and physical labels fixed. | In the archived three-seed ablation, correct wiring gives a high-load MAE of 20.931. It improves on rewiring by 0.103 [−0.098, 0.323] and on disabling by 0.034 [−0.158, 0.238]. Both intervals cross zero. [New line message ablation](experiment-results/edge_seeds_118/report.md) |
+| Local messages on the two new lines | Compare correct endpoints, fixed rewiring to other buses (rewiring seed 13), and disabling messages in both directions on the two new lines. Keep actual endpoint inputs, new line descriptors, flow features, existing line messages, global attention, and physical labels fixed. | In the archived three-seed ablation, correct wiring gives a high-load MAE of 20.931. It improves on rewiring by 0.103 [−0.098, 0.323] and on disabling by 0.034 [−0.158, 0.238]. Both intervals cross zero. The extra predictive value of local messages on the two new lines remains uncertain. [New line message ablation](experiment-results/edge_seeds_118/report.md) |
 | Estimated flow features | Compare the early GraphGPS runs with and without the three estimated flow features. Both retain the existing lines' preconnection flows. | At seed 13, high-load MAE decreases from 22.375 to 21.035. [Early flow feature comparison](experiment-results/path_flow_118/report.md) |
 
-| Optional follow-up | Design |
+The completed runs support the model comparison in Section 3. Further training depends on the claim the team wants to test.
+
+| Additional claim | Experiment needed to assess it |
 |---|---|
-| Flow feature ablation across three seeds | Remove the three estimates from the main GraphGPS configuration while retaining preconnection flows and all other inputs. Use the frozen folds and seeds, for 15 additional fits. This tests whether the initial improvement persists across seeds under the main protocol. |
-| GINE + global mean | Replace the attention branch in each GraphGPS layer with a broadcast of the graph mean at the same position. Keep the three local GINE layers, encoders, normalization, residual connections, feed-forward blocks, and readout. Report parameter counts. Implement the variant and run 15 fits to compare attention with uniform global aggregation. |
-| ResGated + global attention | Use the same three gated local layers and compare a global attention branch with the mean branch at the same fusion point. Report parameter counts. This tests whether the aggregation result carries over to a different local operator. |
+| Estimated flow features consistently improve GraphGPS | First priority if presenting the feature design as a main contribution. Omit only the three estimates from the main configuration. Keep preconnection flows and compare against the saved full model on five folds and three seeds (15 additional fits). |
+| Attention improves on a simple global mean for GINE | If this is a report claim, replace the attention branch with a mean broadcast at the same fusion point. Keep local depth, encoders, normalization, residuals, feed-forward blocks and readout fixed. Report the parameter change and compare across 15 fits. |
+| The attention-versus-mean result extends to another local operator | A further extension would compare attention and mean at the same fusion point within three-layer ResGated. |
 
 ## 5. Training and evaluation
 
@@ -78,18 +82,18 @@ The results compare these specific configurations at a common training budget. P
 
 **Primary metric.** Average absolute error across the 118 buses within each scenario. Average over eligible scenarios within each endpoint pair, then give all 360 pairs equal weight. Report a score for each seed and the mean of those scores, separately by operating profile. Validation gives each scenario equal weight. Test reporting gives each pair equal weight because feasible scenario counts vary with the pair, especially under high load.
 
-**Paired intervals and supplementary metrics.** Align outputs by fold, scenario, bus, and training seed. Define improvement as reference MAE minus candidate MAE. Average the paired differences over the three seeds and bootstrap the 360 endpoint groups 10,000 times with seed 1234 for a 95% interval. These intervals use the observed backgrounds and seeds. Report multiple comparisons as exploratory. The archived early and new line ablations use their original bootstrap settings (2,000 resamples and seed 13). Also report scenario-weighted MAE, median, P95, and spatially centered MAE. Compute the scenario quantiles on the per-scenario errors averaged across seeds. For centered MAE, subtract each prediction and target vector's own within-scenario mean before scoring. [Metric and bootstrap implementation](../datacenter_interconnection/evaluation/report.py)
+**Paired intervals and supplementary metrics.** Align outputs by fold, scenario, bus, and training seed. Define improvement as reference MAE minus candidate MAE. Average the paired differences over the three seeds and bootstrap the 360 endpoint groups 10,000 times with seed 1234 for a 95% interval. These intervals are conditional on the observed backgrounds and seeds. The intervals for multiple model comparisons are exploratory and use no multiplicity adjustment. The archived early and new line ablations use their original bootstrap settings (2,000 resamples and seed 13). Also report scenario-weighted MAE, median, P95, and spatially centered MAE. Compute the scenario quantiles on the per-scenario errors averaged across seeds. For centered MAE, subtract each prediction and target vector's own within-scenario mean before scoring. [Main comparison scoring](../build-comparison.py) · [Bootstrap implementation](../datacenter_interconnection/evaluation/report.py)
 
-**Checks before aggregation.** For every model and seed, verify train, validation, and test groups, scenario IDs, target labels, prediction shapes and finite values, effective seeds, and parameter counts. The five test folds must contain 75,550 distinct scenarios, once each. Members can use their own training environments. Record the relevant versions and precision, and use a matched reference run when evaluating changes across environments. Use the same device, batch size, and precision for timing comparisons, and state whether feature computation is included.
+**Checks before aggregation.** For every model and seed, verify train, validation, and test groups, scenario IDs, target labels, prediction shapes and finite values, effective seeds, and parameter counts. The five test folds must contain 75,550 distinct scenarios, once each. Members can use their own training environments. Record software versions and actual precision. A reference rerun on the same setup helps when an environment change could explain an observed accuracy gap. Use the same device, batch size, and precision for timing comparisons, and state whether feature computation is included.
 
 ## 6. Extreme prices and training sensitivity
 
-**RQ3. How sensitive are reported errors to extreme scenarios, and how does their treatment during training affect predictions?**
+**RQ3. How much do extreme scenarios affect the reported high-load errors and the paired gain over Flat MLP?**
 
 | Experiment | Protocol |
 |---|---|
-| Test sensitivity | Use all eligible scenarios for the primary table. For the sensitivity check, rescore the same predictions after excluding the 11 high-load cases whose mean absolute target across the 118 buses exceeds 500 USD/MWh. The threshold was chosen after inspection. GraphGPS MAE decreases from 20.967 to 13.487, and Zero MAE from 23.585 to 16.100. [Full and restricted results](experiment-results/118-bus-model-comparison.md#sensitivity-to-the-11-largest-high-load-scenarios) |
-| Training and validation filtering | Grace's implementation can filter by the maximum absolute target across the 118 buses and switch Smooth L1 to L1. At 10,000 USD/MWh, the frozen dataset contains three cases above this cutoff (scenario IDs 3327, 12921, and 50524). All three are among the 11 high-load cases identified in the test sensitivity check. Record the threshold, seeds, and fold outputs actually used. [Training branch](https://github.com/GYJ0904/comp5222-grid-interconnection/tree/4708d095667a46425cfb667a8adeda8884abef07) |
+| Test sensitivity | Use all eligible scenarios for the primary table. For the sensitivity check, rescore the same predictions after excluding the 11 high-load cases whose mean absolute target across the 118 buses exceeds 500 USD/MWh. The threshold was chosen after inspection. GraphGPS MAE decreases from 20.967 to 13.487, and Zero MAE from 23.585 to 16.100. The paired gain over Flat MLP is 0.726 USD/MWh on all 23,710 high-load cases and 0.729 on the remaining 23,699. The tail strongly affects the absolute error, with little change in this model gap. [Full and restricted results](experiment-results/118-bus-model-comparison.md#sensitivity-to-the-11-largest-high-load-scenarios) |
+| Optional training and validation filtering | Grace's implementation can filter by the maximum absolute target across the 118 buses and switch Smooth L1 to L1. At 10,000 USD/MWh, the frozen dataset contains three cases above this cutoff (scenario IDs 3327, 12921, and 50524). All three are among the 11 high-load cases identified in the test sensitivity check. Record the threshold, seeds, and fold outputs actually used. [Training branch](https://github.com/GYJ0904/comp5222-grid-interconnection/tree/4708d095667a46425cfb667a8adeda8884abef07) |
 
 To separate the filtering and loss effects, compare three settings on the same architecture, folds, and seeds. Evaluate each on the full frozen test set.
 
@@ -107,7 +111,7 @@ The first comparison estimates the effect of filtering and the second estimates 
 | GINE depth and ResGated mean | Complete in the main comparison | Paired results with the depth and parameter controls identified |
 | New line message ablation | Archived for three seeds | Separate table for correct wiring, fixed rewiring, and disabled new line messages |
 | Test sensitivity | Complete using saved predictions | Full-set and restricted high-load metrics with the threshold stated |
-| Training filter and loss | Pending confirmation of the executed settings and outputs | Compare on the same full test set and identify which changes each run combines |
+| Training filter and loss | Optional training study | If included, verify Grace’s actual settings and fold outputs, then score on the full test set. |
 | Further flow and aggregation ablations | Optional designs in Section 4 | Run the comparisons needed for the claims selected for the report |
 
 Keep predictions, scenario IDs, target labels, and training metadata for each fold. Keep checkpoints when later inference is needed. Present the main comparison, archived ablations, and filtering experiments with their respective matched controls. Existing test results informed later variants, so report those follow-ups and threshold analyses as exploratory. Use training and validation for subsequent tuning. An independent confirmation would use evaluation data set aside from method selection.
