@@ -5,6 +5,7 @@ The target is the nodal price difference between Dual and Split-Load for the 118
 | Method | Parameters | Normal MAE | High-load MAE | High-load median | High-load P95 |
 |---|---:|---:|---:|---:|---:|
 | Zero change | 0 | 0.888 | 23.585 | 7.339 | 51.800 |
+| Flat MLP | 440,310 | 1.366 | 21.694 | 8.265 | 35.334 |
 | GINE, 3 layers | 81,156 | 1.046 | 22.997 | 7.747 | 43.415 |
 | GINE, 5 layers | 131,462 | 1.038 | 22.699 | 7.896 | 42.256 |
 | GINE, 8 layers | 206,921 | 1.063 | 22.725 | 7.760 | 41.958 |
@@ -20,6 +21,7 @@ The two MAE columns weight endpoint pairs equally. The median and P95 weight tes
 
 | Reference | Candidate | MAE reduction | 95% interval |
 |---|---|---:|---:|
+| Flat MLP | GraphGPS, 3 layers | +0.726 | [+0.350, +1.094] |
 | GINE, 3 layers | GraphGPS, 3 layers | +2.030 | [+1.521, +2.515] |
 | GINE, 5 layers | GraphGPS, 3 layers | +1.732 | [+1.230, +2.214] |
 | GINE, 8 layers | GraphGPS, 3 layers | +1.758 | [+1.275, +2.223] |
@@ -39,6 +41,7 @@ The primary comparison uses all 23,710 paired-feasible high-load scenarios. This
 | Method | High-load MAE on full set | High-load MAE with tail excluded |
 |---|---:|---:|
 | Zero change | 23.585 | 16.100 |
+| Flat MLP | 21.694 | 14.216 |
 | GINE, 3 layers | 22.997 | 15.514 |
 | GINE, 5 layers | 22.699 | 15.216 |
 | GINE, 8 layers | 22.725 | 15.243 |
@@ -54,11 +57,12 @@ The primary comparison uses all 23,710 paired-feasible high-load scenarios. This
 - GDT uses three node-token attention blocks with a learned bias from directed line descriptors and shortest-path distance on the edited graph. Parallel line bias terms are summed.
 - Hom-MPNN uses five local layers, a width of 60, and updates directed line embeddings before aggregating at buses. The existing encoders and regression head are shared with the grid experiment and all 118 original buses are scored.
 - The test scenarios and their price labels match exactly across runs.
-- HPC4 training job IDs: 2340011, 2340012, 2343342, 2343343, 2343390, 2343611.
 
-The main table uses all HPC4 fits. The three-layer fits used the same training file, frozen folds, input files, PyTorch version, precision and GPU model as the five- and eight-layer fits.
+The matched Flat MLP flattens the same node and line feature arrays. It uses the same training file, data, folds, seeds and training settings as the three-layer GraphGPS control. Flat MLP has 440,310 trainable parameters and GraphGPS has 131,460.
 
-| Three-layer method | Archived teammate high-load MAE | Matched HPC4 high-load MAE |
+The main table uses runs from the matched training environment. The three-layer fits used the same training file, frozen folds, input files, PyTorch version, precision and GPU model as the five- and eight-layer fits.
+
+| Three-layer method | Archived teammate high-load MAE | Matched high-load MAE |
 |---|---:|---:|
 | GINE, 3 layers | 22.728 | 22.997 |
 | GraphGPS, 3 layers | 20.931 | 20.967 |

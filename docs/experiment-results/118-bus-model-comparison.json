@@ -1,12 +1,4 @@
 {
-  "hpc4_jobs": [
-    2340011,
-    2340012,
-    2343342,
-    2343343,
-    2343390,
-    2343611
-  ],
   "test_fold_digests": {
     "fold_0": "967ecd5405bb8c90ae654092a3fd355b7110bb1af88c818ee528a68febb77ac0",
     "fold_1": "c5b6a4a02d87fc51461b8cb5e59ed2eaa301ef2e42533327ee6c973f17cae67d",
@@ -1625,6 +1617,207 @@
           "mixed_precision": "bfloat16"
         }
       ]
+    },
+    "mlp": {
+      "parameters": 440310,
+      "median_seconds_per_epoch": 0.7343823257063323,
+      "folds": [
+        {
+          "training_seed": 13,
+          "fold": 0,
+          "seed": 13,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 16,
+          "best_epoch": 6,
+          "validation_mae": 5.215571880340576,
+          "duration_seconds": 13.13253048498882,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 13,
+          "fold": 1,
+          "seed": 9986,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 38,
+          "best_epoch": 28,
+          "validation_mae": 4.816000938415527,
+          "duration_seconds": 27.888781930989353,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 13,
+          "fold": 2,
+          "seed": 19959,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 40,
+          "best_epoch": 31,
+          "validation_mae": 4.401785850524902,
+          "duration_seconds": 29.438657881022664,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 13,
+          "fold": 3,
+          "seed": 29932,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 23,
+          "best_epoch": 13,
+          "validation_mae": 5.637081623077393,
+          "duration_seconds": 16.893648092023795,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 13,
+          "fold": 4,
+          "seed": 39905,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 22,
+          "best_epoch": 12,
+          "validation_mae": 4.735965728759766,
+          "duration_seconds": 16.202564168022946,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 42,
+          "fold": 0,
+          "seed": 42,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 18,
+          "best_epoch": 8,
+          "validation_mae": 5.32181453704834,
+          "duration_seconds": 14.615963350021048,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 42,
+          "fold": 1,
+          "seed": 10015,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 17,
+          "best_epoch": 7,
+          "validation_mae": 5.286992073059082,
+          "duration_seconds": 12.48449953700765,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 42,
+          "fold": 2,
+          "seed": 19988,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 40,
+          "best_epoch": 33,
+          "validation_mae": 4.424853324890137,
+          "duration_seconds": 29.37274041501223,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 42,
+          "fold": 3,
+          "seed": 29961,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 17,
+          "best_epoch": 7,
+          "validation_mae": 5.808908462524414,
+          "duration_seconds": 12.44252639298793,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 42,
+          "fold": 4,
+          "seed": 39934,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 16,
+          "best_epoch": 6,
+          "validation_mae": 4.958129405975342,
+          "duration_seconds": 11.787068873993121,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 2026,
+          "fold": 0,
+          "seed": 2026,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 18,
+          "best_epoch": 8,
+          "validation_mae": 5.1237969398498535,
+          "duration_seconds": 14.659760658018058,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 2026,
+          "fold": 1,
+          "seed": 11999,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 20,
+          "best_epoch": 10,
+          "validation_mae": 4.900489330291748,
+          "duration_seconds": 14.620692814991344,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 2026,
+          "fold": 2,
+          "seed": 21972,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 40,
+          "best_epoch": 32,
+          "validation_mae": 4.425451755523682,
+          "duration_seconds": 29.210112548986217,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 2026,
+          "fold": 3,
+          "seed": 31945,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 18,
+          "best_epoch": 8,
+          "validation_mae": 5.777436256408691,
+          "duration_seconds": 13.141495227988344,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        },
+        {
+          "training_seed": 2026,
+          "fold": 4,
+          "seed": 41918,
+          "layers": 3,
+          "parameter_count": 440310,
+          "epochs_run": 31,
+          "best_epoch": 21,
+          "validation_mae": 4.543859004974365,
+          "duration_seconds": 22.71778577301302,
+          "device": "cuda:0",
+          "mixed_precision": "bfloat16"
+        }
+      ]
     }
   },
   "scores": {
@@ -1644,40 +1837,28 @@
             "2026": 0.8879046979280566
           }
         },
-        "resgated": {
-          "endpoint_pair_mae": 1.0339087110223084,
-          "endpoint_pair_centered_mae": 0.8897026745864542,
-          "scenario_mae": 1.0339087110223084,
-          "median_scenario_mae": 0.5233207245667776,
-          "p95_scenario_mae": 2.639080405235287,
+        "gine3": {
+          "endpoint_pair_mae": 1.0462915770460874,
+          "endpoint_pair_centered_mae": 0.9159345745103272,
+          "scenario_mae": 1.0462915770460874,
+          "median_scenario_mae": 0.499906525015831,
+          "p95_scenario_mae": 2.6868160168329824,
           "per_seed_endpoint_pair_mae": {
-            "13": 1.0172738652430577,
-            "42": 1.0502180430356896,
-            "2026": 1.0342342247881775
+            "13": 1.0271984755594776,
+            "42": 1.0436060452092162,
+            "2026": 1.068070210369568
           }
         },
-        "gdt": {
-          "endpoint_pair_mae": 1.0172800273131464,
-          "endpoint_pair_centered_mae": 0.875067600061151,
-          "scenario_mae": 1.0172800273131464,
-          "median_scenario_mae": 0.4562362978855769,
-          "p95_scenario_mae": 2.6771286209424336,
+        "mlp": {
+          "endpoint_pair_mae": 1.3664046224897513,
+          "endpoint_pair_centered_mae": 1.2475118200531337,
+          "scenario_mae": 1.3664046224897513,
+          "median_scenario_mae": 1.0470954577128093,
+          "p95_scenario_mae": 2.869085439046224,
           "per_seed_endpoint_pair_mae": {
-            "13": 1.048573970586711,
-            "42": 0.9983098885298846,
-            "2026": 1.0049562228228437
-          }
-        },
-        "gps": {
-          "endpoint_pair_mae": 0.9934973369630145,
-          "endpoint_pair_centered_mae": 0.8575192868783341,
-          "scenario_mae": 0.9934973369630142,
-          "median_scenario_mae": 0.4503557334343592,
-          "p95_scenario_mae": 2.6856047193209327,
-          "per_seed_endpoint_pair_mae": {
-            "13": 1.0117117421897013,
-            "42": 0.9863514271871631,
-            "2026": 0.9824288415121788
+            "13": 1.3245541087613313,
+            "42": 1.4632315460453096,
+            "2026": 1.3114282126626127
           }
         },
         "resgated_mean": {
@@ -1692,6 +1873,18 @@
             "2026": 1.0929285364455463
           }
         },
+        "hom_mpnn": {
+          "endpoint_pair_mae": 1.163216486922609,
+          "endpoint_pair_centered_mae": 1.0402995003347808,
+          "scenario_mae": 1.1632164869226091,
+          "median_scenario_mae": 0.7731125056743622,
+          "p95_scenario_mae": 2.690432043870289,
+          "per_seed_endpoint_pair_mae": {
+            "13": 1.1449559689707836,
+            "42": 1.1308323273328882,
+            "2026": 1.2138611644641555
+          }
+        },
         "gine5": {
           "endpoint_pair_mae": 1.0380827903164522,
           "endpoint_pair_centered_mae": 0.9037282411012907,
@@ -1704,16 +1897,40 @@
             "2026": 1.0118756381066139
           }
         },
-        "gine3": {
-          "endpoint_pair_mae": 1.0462915770460874,
-          "endpoint_pair_centered_mae": 0.9159345745103272,
-          "scenario_mae": 1.0462915770460874,
-          "median_scenario_mae": 0.499906525015831,
-          "p95_scenario_mae": 2.6868160168329824,
+        "gdt": {
+          "endpoint_pair_mae": 1.0172800273131464,
+          "endpoint_pair_centered_mae": 0.875067600061151,
+          "scenario_mae": 1.0172800273131464,
+          "median_scenario_mae": 0.4562362978855769,
+          "p95_scenario_mae": 2.6771286209424336,
           "per_seed_endpoint_pair_mae": {
-            "13": 1.0271984755594776,
-            "42": 1.0436060452092162,
-            "2026": 1.068070210369568
+            "13": 1.048573970586711,
+            "42": 0.9983098885298846,
+            "2026": 1.0049562228228437
+          }
+        },
+        "resgated": {
+          "endpoint_pair_mae": 1.0339087110223084,
+          "endpoint_pair_centered_mae": 0.8897026745864542,
+          "scenario_mae": 1.0339087110223084,
+          "median_scenario_mae": 0.5233207245667776,
+          "p95_scenario_mae": 2.639080405235287,
+          "per_seed_endpoint_pair_mae": {
+            "13": 1.0172738652430577,
+            "42": 1.0502180430356896,
+            "2026": 1.0342342247881775
+          }
+        },
+        "gps": {
+          "endpoint_pair_mae": 0.9934973369630145,
+          "endpoint_pair_centered_mae": 0.8575192868783341,
+          "scenario_mae": 0.9934973369630142,
+          "median_scenario_mae": 0.4503557334343592,
+          "p95_scenario_mae": 2.6856047193209327,
+          "per_seed_endpoint_pair_mae": {
+            "13": 1.0117117421897013,
+            "42": 0.9863514271871631,
+            "2026": 0.9824288415121788
           }
         },
         "gine8": {
@@ -1727,21 +1944,27 @@
             "42": 1.0981312800440248,
             "2026": 1.0904321267893307
           }
-        },
-        "hom_mpnn": {
-          "endpoint_pair_mae": 1.163216486922609,
-          "endpoint_pair_centered_mae": 1.0402995003347808,
-          "scenario_mae": 1.1632164869226091,
-          "median_scenario_mae": 0.7731125056743622,
-          "p95_scenario_mae": 2.690432043870289,
-          "per_seed_endpoint_pair_mae": {
-            "13": 1.1449559689707836,
-            "42": 1.1308323273328882,
-            "2026": 1.2138611644641555
-          }
         }
       },
       "paired_improvements": {
+        "mlp_minus_gps": {
+          "mae": {
+            "endpoint_pairs": 360,
+            "improvement": 0.37290728552673685,
+            "ci95": [
+              0.33470299806365583,
+              0.4099168839258402
+            ]
+          },
+          "centered_mae": {
+            "endpoint_pairs": 360,
+            "improvement": 0.3899925331747995,
+            "ci95": [
+              0.3487617745904929,
+              0.42950084473412387
+            ]
+          }
+        },
         "gine3_minus_gps": {
           "mae": {
             "endpoint_pairs": 360,
@@ -1922,40 +2145,28 @@
             "2026": 23.584723428382393
           }
         },
-        "resgated": {
-          "endpoint_pair_mae": 22.25103652012318,
-          "endpoint_pair_centered_mae": 26.149418730398388,
-          "scenario_mae": 16.970806849607015,
-          "median_scenario_mae": 7.991441567738851,
-          "p95_scenario_mae": 38.58402252197265,
+        "gine3": {
+          "endpoint_pair_mae": 22.997423064591608,
+          "endpoint_pair_centered_mae": 27.06129274997334,
+          "scenario_mae": 17.65323592711648,
+          "median_scenario_mae": 7.74710734685262,
+          "p95_scenario_mae": 43.415073331197085,
           "per_seed_endpoint_pair_mae": {
-            "13": 22.563951320049092,
-            "42": 22.044907737773357,
-            "2026": 22.144250502547088
+            "13": 22.603362145106285,
+            "42": 23.210185380300935,
+            "2026": 23.17872166836762
           }
         },
-        "gdt": {
-          "endpoint_pair_mae": 21.795229224890242,
-          "endpoint_pair_centered_mae": 25.46520393364937,
-          "scenario_mae": 16.467554158254732,
-          "median_scenario_mae": 7.307507276535034,
-          "p95_scenario_mae": 38.749966557820635,
+        "mlp": {
+          "endpoint_pair_mae": 21.693518689562126,
+          "endpoint_pair_centered_mae": 25.237740502717088,
+          "scenario_mae": 16.481793304041823,
+          "median_scenario_mae": 8.265342076619467,
+          "p95_scenario_mae": 35.33411540985107,
           "per_seed_endpoint_pair_mae": {
-            "13": 22.549611514947163,
-            "42": 20.7221009377138,
-            "2026": 22.113975222009767
-          }
-        },
-        "gps": {
-          "endpoint_pair_mae": 20.967036113968778,
-          "endpoint_pair_centered_mae": 24.373922772543093,
-          "scenario_mae": 15.71011001735247,
-          "median_scenario_mae": 7.783784627914429,
-          "p95_scenario_mae": 32.88626521428426,
-          "per_seed_endpoint_pair_mae": {
-            "13": 21.244868369130234,
-            "42": 20.808333486134376,
-            "2026": 20.847906486641726
+            "13": 21.548301053554507,
+            "42": 21.821907081853826,
+            "2026": 21.71034793327804
           }
         },
         "resgated_mean": {
@@ -1970,6 +2181,18 @@
             "2026": 22.41810482826356
           }
         },
+        "hom_mpnn": {
+          "endpoint_pair_mae": 21.895241488974417,
+          "endpoint_pair_centered_mae": 25.58771962083377,
+          "scenario_mae": 16.61923318290097,
+          "median_scenario_mae": 8.092335383097332,
+          "p95_scenario_mae": 36.17017889022826,
+          "per_seed_endpoint_pair_mae": {
+            "13": 21.84737156472133,
+            "42": 21.694318870184837,
+            "2026": 22.14403403201709
+          }
+        },
         "gine5": {
           "endpoint_pair_mae": 22.699220483676374,
           "endpoint_pair_centered_mae": 26.770131818693855,
@@ -1982,16 +2205,40 @@
             "2026": 22.507701891180226
           }
         },
-        "gine3": {
-          "endpoint_pair_mae": 22.997423064591608,
-          "endpoint_pair_centered_mae": 27.06129274997334,
-          "scenario_mae": 17.65323592711648,
-          "median_scenario_mae": 7.74710734685262,
-          "p95_scenario_mae": 43.415073331197085,
+        "gdt": {
+          "endpoint_pair_mae": 21.795229224890242,
+          "endpoint_pair_centered_mae": 25.46520393364937,
+          "scenario_mae": 16.467554158254732,
+          "median_scenario_mae": 7.307507276535034,
+          "p95_scenario_mae": 38.749966557820635,
           "per_seed_endpoint_pair_mae": {
-            "13": 22.603362145106285,
-            "42": 23.210185380300935,
-            "2026": 23.17872166836762
+            "13": 22.549611514947163,
+            "42": 20.7221009377138,
+            "2026": 22.113975222009767
+          }
+        },
+        "resgated": {
+          "endpoint_pair_mae": 22.25103652012318,
+          "endpoint_pair_centered_mae": 26.149418730398388,
+          "scenario_mae": 16.970806849607015,
+          "median_scenario_mae": 7.991441567738851,
+          "p95_scenario_mae": 38.58402252197265,
+          "per_seed_endpoint_pair_mae": {
+            "13": 22.563951320049092,
+            "42": 22.044907737773357,
+            "2026": 22.144250502547088
+          }
+        },
+        "gps": {
+          "endpoint_pair_mae": 20.967036113968778,
+          "endpoint_pair_centered_mae": 24.373922772543093,
+          "scenario_mae": 15.71011001735247,
+          "median_scenario_mae": 7.783784627914429,
+          "p95_scenario_mae": 32.88626521428426,
+          "per_seed_endpoint_pair_mae": {
+            "13": 21.244868369130234,
+            "42": 20.808333486134376,
+            "2026": 20.847906486641726
           }
         },
         "gine8": {
@@ -2005,21 +2252,27 @@
             "42": 22.909769991644623,
             "2026": 22.6562519998935
           }
-        },
-        "hom_mpnn": {
-          "endpoint_pair_mae": 21.895241488974417,
-          "endpoint_pair_centered_mae": 25.58771962083377,
-          "scenario_mae": 16.61923318290097,
-          "median_scenario_mae": 8.092335383097332,
-          "p95_scenario_mae": 36.17017889022826,
-          "per_seed_endpoint_pair_mae": {
-            "13": 21.84737156472133,
-            "42": 21.694318870184837,
-            "2026": 22.14403403201709
-          }
         }
       },
       "paired_improvements": {
+        "mlp_minus_gps": {
+          "mae": {
+            "endpoint_pairs": 360,
+            "improvement": 0.7264825755933441,
+            "ci95": [
+              0.3499710227830862,
+              1.0937396649050755
+            ]
+          },
+          "centered_mae": {
+            "endpoint_pairs": 360,
+            "improvement": 0.8638177301739903,
+            "ci95": [
+              0.3583593023030922,
+              1.3496264080646585
+            ]
+          }
+        },
         "gine3_minus_gps": {
           "mae": {
             "endpoint_pairs": 360,
@@ -2200,40 +2453,28 @@
             "2026": 16.100088497673063
           }
         },
-        "resgated": {
-          "endpoint_pair_mae": 14.767212435440731,
-          "endpoint_pair_centered_mae": 17.46923463690747,
-          "scenario_mae": 13.939293386445849,
-          "median_scenario_mae": 7.988674799601237,
-          "p95_scenario_mae": 38.41780726114908,
+        "gine3": {
+          "endpoint_pair_mae": 15.514060577144543,
+          "endpoint_pair_centered_mae": 18.38163010058044,
+          "scenario_mae": 14.621843100863389,
+          "median_scenario_mae": 7.7413357098897295,
+          "p95_scenario_mae": 43.296869786580395,
           "per_seed_endpoint_pair_mae": {
-            "13": 15.079064482029988,
-            "42": 14.560934467202884,
-            "2026": 14.661638357089325
+            "13": 15.120170510448174,
+            "42": 15.727518172867805,
+            "2026": 15.694493048117655
           }
         },
-        "gdt": {
-          "endpoint_pair_mae": 14.313863866185896,
-          "endpoint_pair_centered_mae": 16.788528652535877,
-          "scenario_mae": 13.438848349076142,
-          "median_scenario_mae": 7.30242919921875,
-          "p95_scenario_mae": 38.55535138448076,
+        "mlp": {
+          "endpoint_pair_mae": 14.216052129454805,
+          "endpoint_pair_centered_mae": 16.564664032305664,
+          "scenario_mae": 13.455382215860936,
+          "median_scenario_mae": 8.261023362477621,
+          "p95_scenario_mae": 35.24214661916097,
           "per_seed_endpoint_pair_mae": {
-            "13": 15.065098081039448,
-            "42": 13.244041954263086,
-            "2026": 14.63245156325515
-          }
-        },
-        "gps": {
-          "endpoint_pair_mae": 13.487491064478046,
-          "endpoint_pair_centered_mae": 15.69929498921127,
-          "scenario_mae": 12.682609520657543,
-          "median_scenario_mae": 7.776887734731038,
-          "p95_scenario_mae": 32.8102055867513,
-          "per_seed_endpoint_pair_mae": {
-            "13": 13.763039528366976,
-            "42": 13.325509143282002,
-            "2026": 13.37392452178516
+            "13": 14.068508513891224,
+            "42": 14.344090231173961,
+            "2026": 14.235557643299229
           }
         },
         "resgated_mean": {
@@ -2248,6 +2489,18 @@
             "2026": 14.93728766206464
           }
         },
+        "hom_mpnn": {
+          "endpoint_pair_mae": 14.41537029170309,
+          "endpoint_pair_centered_mae": 16.91280085673883,
+          "scenario_mae": 13.590561220133234,
+          "median_scenario_mae": 8.086811065673828,
+          "p95_scenario_mae": 36.05990002950032,
+          "per_seed_endpoint_pair_mae": {
+            "13": 14.366655674145603,
+            "42": 14.214558251936023,
+            "2026": 14.664896949027646
+          }
+        },
         "gine5": {
           "endpoint_pair_mae": 15.216304691832606,
           "endpoint_pair_centered_mae": 18.09129013739938,
@@ -2260,16 +2513,40 @@
             "2026": 15.025713379235142
           }
         },
-        "gine3": {
-          "endpoint_pair_mae": 15.514060577144543,
-          "endpoint_pair_centered_mae": 18.38163010058044,
-          "scenario_mae": 14.621843100863389,
-          "median_scenario_mae": 7.7413357098897295,
-          "p95_scenario_mae": 43.296869786580395,
+        "gdt": {
+          "endpoint_pair_mae": 14.313863866185896,
+          "endpoint_pair_centered_mae": 16.788528652535877,
+          "scenario_mae": 13.438848349076142,
+          "median_scenario_mae": 7.30242919921875,
+          "p95_scenario_mae": 38.55535138448076,
           "per_seed_endpoint_pair_mae": {
-            "13": 15.120170510448174,
-            "42": 15.727518172867805,
-            "2026": 15.694493048117655
+            "13": 15.065098081039448,
+            "42": 13.244041954263086,
+            "2026": 14.63245156325515
+          }
+        },
+        "resgated": {
+          "endpoint_pair_mae": 14.767212435440731,
+          "endpoint_pair_centered_mae": 17.46923463690747,
+          "scenario_mae": 13.939293386445849,
+          "median_scenario_mae": 7.988674799601237,
+          "p95_scenario_mae": 38.41780726114908,
+          "per_seed_endpoint_pair_mae": {
+            "13": 15.079064482029988,
+            "42": 14.560934467202884,
+            "2026": 14.661638357089325
+          }
+        },
+        "gps": {
+          "endpoint_pair_mae": 13.487491064478046,
+          "endpoint_pair_centered_mae": 15.69929498921127,
+          "scenario_mae": 12.682609520657543,
+          "median_scenario_mae": 7.776887734731038,
+          "p95_scenario_mae": 32.8102055867513,
+          "per_seed_endpoint_pair_mae": {
+            "13": 13.763039528366976,
+            "42": 13.325509143282002,
+            "2026": 13.37392452178516
           }
         },
         "gine8": {
@@ -2283,21 +2560,27 @@
             "42": 15.427712273059882,
             "2026": 15.173543877135096
           }
-        },
-        "hom_mpnn": {
-          "endpoint_pair_mae": 14.41537029170309,
-          "endpoint_pair_centered_mae": 16.91280085673883,
-          "scenario_mae": 13.590561220133234,
-          "median_scenario_mae": 8.086811065673828,
-          "p95_scenario_mae": 36.05990002950032,
-          "per_seed_endpoint_pair_mae": {
-            "13": 14.366655674145603,
-            "42": 14.214558251936023,
-            "2026": 14.664896949027646
-          }
         }
       },
       "paired_improvements": {
+        "mlp_minus_gps": {
+          "mae": {
+            "endpoint_pairs": 360,
+            "improvement": 0.7285610649767594,
+            "ci95": [
+              0.3512681510955375,
+              1.0962293887228685
+            ]
+          },
+          "centered_mae": {
+            "endpoint_pairs": 360,
+            "improvement": 0.8653690430943948,
+            "ci95": [
+              0.36201193889229494,
+              1.3509021265130552
+            ]
+          }
+        },
         "gine3_minus_gps": {
           "mae": {
             "endpoint_pairs": 360,
