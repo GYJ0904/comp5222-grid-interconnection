@@ -20,6 +20,7 @@ from torch import nn
 MODEL_KEYS = {
     "mlp": "pred_flat_mlp",
     "gine": "pred_gine",
+    "hom_mpnn": "pred_hom_mpnn",
     "gps": "pred_graphgps",
     "rewired_gps": "pred_corrupt_graphgps",
     "no_new_edge_messages": "pred_no_new_edge_messages",
@@ -303,34 +304,87 @@ class GraphModel(nn.Module):
         self.new_edge_messages = new_edge_messages
         self.retain_new_line_inputs = retain_new_line_inputs
 
-    def forward(self, inputs: Inputs) -> torch.Tensor:
-        batch, n_nodes, _ = inputs.node.shape
+    def encode_nodes(self, inputs: Inputs) -> torch.Tensor:
         nodes = self.node_encoder(inputs.node)
         if self.retain_new_line_inputs or not self.local_messages:
-            # The true endpoints receive the same line descriptors in all variants.
-            # This input path is independent of the local message topology.
-            sample = torch.arange(batch, device=nodes.device)[:, None]
+            # Keep the true endpoint descriptors independent of message topology.
+            sample = torch.arange(len(nodes), device=nodes.device)[:, None]
             side = torch.zeros_like(nodes)
             side[sample, inputs.pair] = self.edge_encoder(inputs.edge[:, -2:])
             nodes = nodes + side
+        return nodes
+
+    def directed_edges(self, inputs: Inputs) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        batch, n_nodes, _ = inputs.node.shape
+        from_bus = self.old_edge_index[0].expand(batch, -1)
+        to_bus = self.old_edge_index[1].expand(batch, -1)
+        attributes = inputs.edge
+        if self.new_edge_messages:
+            from_bus = torch.cat((from_bus, inputs.message_pair), dim=1)
+            to_bus = torch.cat((to_bus, torch.full_like(inputs.message_pair, n_nodes - 1)), dim=1)
+        else:
+            attributes = attributes[:, :self.old_edge_index.shape[1]]
+        offset = torch.arange(batch, device=inputs.node.device)[:, None] * n_nodes
+        source = (torch.cat((from_bus, to_bus), dim=1) + offset).flatten()
+        destination = (torch.cat((to_bus, from_bus), dim=1) + offset).flatten()
+        directed = torch.cat((attributes, attributes * self.reverse_sign), dim=1)
+        edge = self.edge_encoder(directed).flatten(0, 1)
+        return edge, source, destination
+
+    def forward(self, inputs: Inputs) -> torch.Tensor:
+        nodes = self.encode_nodes(inputs)
         if self.local_messages:
-            from_bus = self.old_edge_index[0].expand(batch, -1)
-            to_bus = self.old_edge_index[1].expand(batch, -1)
-            attributes = inputs.edge
-            if self.new_edge_messages:
-                from_bus = torch.cat((from_bus, inputs.message_pair), dim=1)
-                to_bus = torch.cat((to_bus, torch.full_like(inputs.message_pair, n_nodes - 1)), dim=1)
-            else:
-                attributes = attributes[:, :self.old_edge_index.shape[1]]
-            offset = torch.arange(batch, device=nodes.device)[:, None] * n_nodes
-            source = (torch.cat((from_bus, to_bus), dim=1) + offset).flatten()
-            destination = (torch.cat((to_bus, from_bus), dim=1) + offset).flatten()
-            directed = torch.cat((attributes, attributes * self.reverse_sign), dim=1)
-            edge = self.edge_encoder(directed).flatten(0, 1)
+            edge, source, destination = self.directed_edges(inputs)
         else:
             source = destination = edge = None
         for layer in self.layers:
             nodes = layer(nodes, edge, source, destination)
+        return self.head(nodes[:, :-1]).squeeze(-1)
+
+
+class HomMPNNLayer(nn.Module):
+    """Update directed line states, then sum the updated states at each bus."""
+
+    def __init__(self, hidden: int):
+        super().__init__()
+        self.update_line = nn.Sequential(
+            nn.Linear(3 * hidden, hidden), nn.ReLU(), nn.Linear(hidden, hidden),
+        )
+        self.update_bus = nn.Sequential(
+            nn.Linear(2 * hidden, hidden), nn.ReLU(), nn.Linear(hidden, hidden),
+        )
+
+    def forward(
+        self, nodes: torch.Tensor, lines: torch.Tensor,
+        source: torch.Tensor, destination: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        flat = nodes.flatten(0, 1)
+        line_input = torch.cat((flat[destination], flat[source], lines), dim=-1)
+        lines = lines + self.update_line(line_input)
+        incoming = lines.new_zeros(flat.shape)
+        incoming.index_add_(0, destination, lines)
+        bus_input = torch.cat((flat, incoming), dim=-1)
+        return nodes + self.update_bus(bus_input).reshape_as(nodes), lines
+
+
+class HomMPNN(GraphModel):
+    """Adapt Rajaei et al., Eq. (7), to price regression at all original buses."""
+
+    def __init__(
+        self, edge_index: torch.Tensor, hidden: int, node_dim: int, edge_dim: int,
+        retain_new_line_inputs: bool, layers: int,
+    ):
+        super().__init__(
+            edge_index, hidden, node_dim, edge_dim, global_attention=False, local_messages=True,
+            retain_new_line_inputs=retain_new_line_inputs, layers=0,
+        )
+        self.layers = nn.ModuleList(HomMPNNLayer(hidden) for _ in range(layers))
+
+    def forward(self, inputs: Inputs) -> torch.Tensor:
+        nodes = self.encode_nodes(inputs)
+        lines, source, destination = self.directed_edges(inputs)
+        for layer in self.layers:
+            nodes, lines = layer(nodes, lines, source, destination)
         return self.head(nodes[:, :-1]).squeeze(-1)
 
 
@@ -342,6 +396,10 @@ def make_model(
     edge_dim = dataset.edge_dim
     if name == "mlp":
         model = FlatMLP(node_dim, edge_dim, dataset.n_bus, dataset.edge_index.shape[1], hidden)
+    elif name == "hom_mpnn":
+        model = HomMPNN(
+            dataset.edge_index, hidden, node_dim, edge_dim, retain_new_line_inputs, layers,
+        )
     else:
         model = GraphModel(
             dataset.edge_index,
