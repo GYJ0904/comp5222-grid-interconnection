@@ -20,6 +20,7 @@ from torch import nn
 MODEL_KEYS = {
     "mlp": "pred_flat_mlp",
     "gine": "pred_gine",
+    "hom_mpnn": "pred_hom_mpnn",
     "gps": "pred_graphgps",
     "rewired_gps": "pred_corrupt_graphgps",
     "no_new_edge_messages": "pred_no_new_edge_messages",
@@ -334,6 +335,52 @@ class GraphModel(nn.Module):
         return self.head(nodes[:, :-1]).squeeze(-1)
 
 
+class HomMPNNLayer(nn.Module):
+    """Update directed line states, then sum the updated states at each bus."""
+
+    def __init__(self, hidden: int):
+        super().__init__()
+        self.update_line = nn.Sequential(
+            nn.Linear(3 * hidden, hidden), nn.ReLU(), nn.Linear(hidden, hidden),
+        )
+        self.update_bus = nn.Sequential(
+            nn.Linear(2 * hidden, hidden), nn.ReLU(), nn.Linear(hidden, hidden),
+        )
+
+    def forward(
+        self, nodes: torch.Tensor, lines: torch.Tensor,
+        source: torch.Tensor, destination: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        flat = nodes.flatten(0, 1)
+        line_input = torch.cat((flat[destination], flat[source], lines), dim=-1)
+        lines = lines + self.update_line(line_input)
+        incoming = lines.new_zeros(flat.shape)
+        incoming.index_add_(0, destination, lines)
+        bus_input = torch.cat((flat, incoming), dim=-1)
+        return nodes + self.update_bus(bus_input).reshape_as(nodes), lines
+
+
+class HomMPNN(GraphModel):
+    """Adapt Rajaei et al., Eq. (7), to price regression at all original buses."""
+
+    def __init__(
+        self, edge_index: torch.Tensor, hidden: int, node_dim: int, edge_dim: int,
+        retain_new_line_inputs: bool, layers: int,
+    ):
+        super().__init__(
+            edge_index, hidden, node_dim, edge_dim, global_attention=False, local_messages=True,
+            retain_new_line_inputs=retain_new_line_inputs, layers=0,
+        )
+        self.layers = nn.ModuleList(HomMPNNLayer(hidden) for _ in range(layers))
+
+    def forward(self, inputs: Inputs) -> torch.Tensor:
+        nodes = self.encode_nodes(inputs)
+        lines, source, destination = self.directed_edges(inputs)
+        for layer in self.layers:
+            nodes, lines = layer(nodes, lines, source, destination)
+        return self.head(nodes[:, :-1]).squeeze(-1)
+
+
 def make_model(
     name: str, dataset: Dataset, hidden: int, retain_new_line_inputs: bool = False,
     layers: int = 3,
@@ -342,6 +389,10 @@ def make_model(
     edge_dim = dataset.edge_dim
     if name == "mlp":
         model = FlatMLP(node_dim, edge_dim, dataset.n_bus, dataset.edge_index.shape[1], hidden)
+    elif name == "hom_mpnn":
+        model = HomMPNN(
+            dataset.edge_index, hidden, node_dim, edge_dim, retain_new_line_inputs, layers,
+        )
     else:
         model = GraphModel(
             dataset.edge_index,
