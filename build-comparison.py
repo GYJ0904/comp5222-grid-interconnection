@@ -27,7 +27,9 @@ NAMES = {
     "gps": "GraphGPS, 3 layers",
 }
 COMPARISONS = (
+    ("gine3", "gps"),
     ("gine5", "gps"),
+    ("gine8", "gps"),
     ("hom_mpnn", "gps"),
     ("gine5", "hom_mpnn"),
     ("resgated", "resgated_mean"),
@@ -157,10 +159,7 @@ def write_markdown(path, report):
         "- Hom-MPNN uses five local layers, a width of 60, and updates directed line embeddings "
         "before aggregating at buses. The existing encoders and regression head are shared with "
         "the grid experiment and all 118 original buses are scored.",
-        "- Hom-MPNN, ResGated, and GDT ran on HPC4 with the frozen GINE folds. The team handoff supplies "
-        "the saved GraphGPS and GINE-3 predictions from another system. Test row identities and price "
-        "labels match exactly across runs. Compare accuracy using these paired results. A common-device "
-        "run is needed for an end-to-end timing comparison.",
+        "- The test scenarios and their price labels match exactly across runs.",
         f"- HPC4 training job IDs: {', '.join(map(str, report['hpc4_jobs']))}.",
         "",
         "## Earlier five-fold comparison with Flat MLP",
@@ -177,6 +176,27 @@ def write_markdown(path, report):
         "[ResGated power-flow benchmark](https://arxiv.org/html/2610.38985v1) · "
         "[GDT at NeurIPS 2025](https://papers.nips.cc/paper_files/paper/2025/hash/f79df6cbc6e5f708440004fad7ef64cc-Abstract-Conference.html)",
     ])
+    if "archived_three_layer_scores" in report:
+        position = lines.index("## Earlier five-fold comparison with Flat MLP")
+        lines[position:position] = [
+            "The main table uses all HPC4 fits. The three-layer fits used the same training file, frozen folds, "
+            "input files, PyTorch version, precision and GPU model as the five- and eight-layer fits.",
+            "",
+            "| Three-layer method | Archived teammate high-load MAE | Matched HPC4 high-load MAE |",
+            "|---|---:|---:|",
+            *[
+                f"| {NAMES[name]} | {report['archived_three_layer_scores']['high_load']['models'][name]['endpoint_pair_mae']:.3f} | "
+                f"{high[name]['endpoint_pair_mae']:.3f} |"
+                for name in ("gine3", "gps")
+            ],
+            "",
+        ]
+    else:
+        position = lines.index("## Earlier five-fold comparison with Flat MLP")
+        lines[position:position] = [
+            "GINE-3 and GraphGPS use the teammate's archived fits. The other learned models ran on HPC4.",
+            "",
+        ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -187,6 +207,8 @@ def main():
     source.add_argument("--team-packet", type=Path)
     parser.add_argument("--save-team-packet", type=Path)
     parser.add_argument("--packet", type=Path)
+    parser.add_argument("--matched-three-layer", action="store_true",
+                        help="Use HPC4 GINE-3 and GraphGPS from the comparison packet.")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--hpc4-jobs", type=int, nargs="+", default=[])
     args = parser.parse_args()
@@ -206,15 +228,24 @@ def main():
     if args.packet is None:
         print(json.dumps(evaluate(local, meta["models"]), indent=2))
         return
+    archived = None
     with np.load(args.packet, allow_pickle=False) as remote:
         remote_meta = json.loads(remote["metadata"].item())
-        if meta["models"].keys() & remote_meta["models"].keys():
-            raise ValueError("HPC4 packet duplicates a teammate model")
+        overlap = meta["models"].keys() & remote_meta["models"].keys()
+        expected_overlap = {"gine3", "gps"} if args.matched_three_layer else set()
+        if overlap != expected_overlap:
+            raise ValueError(f"Unexpected model overlap between HPC4 and the teammate archive: {sorted(overlap)}")
         if meta["fold_digests"] != remote_meta["fold_digests"]:
             raise ValueError("HPC4 and teammate fold row or label bytes differ")
         for field in ("scenario_id", "pair_id", "profile", "zero_error"):
             if not np.array_equal(local[field], remote[field]):
                 raise ValueError(f"HPC4 and teammate values differ for {field}")
+        if args.matched_three_layer:
+            for name in expected_overlap:
+                if any(row["layers"] != 3 or row["mixed_precision"] != "bfloat16"
+                       for row in remote_meta["models"][name]):
+                    raise ValueError(f"Unexpected depth or precision for {name}")
+            archived = evaluate(local, meta["models"])
         for name in remote_meta["models"]:
             local[name] = remote[name]
     records = {**meta["models"], **remote_meta["models"]}
@@ -236,6 +267,8 @@ def main():
         "models": models,
         "scores": evaluate(local, models.keys() - {"zero"}),
     }
+    if archived is not None:
+        report["archived_three_layer_scores"] = archived
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "118-bus-model-comparison.json").write_text(json.dumps(report, indent=2) + "\n")
     write_markdown(args.out / "118-bus-model-comparison.md", report)

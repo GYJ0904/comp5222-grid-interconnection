@@ -15,11 +15,15 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch import nn
+from torch.nn import functional as F
 
 
 MODEL_KEYS = {
     "mlp": "pred_flat_mlp",
     "gine": "pred_gine",
+    "resgated": "pred_resgated",
+    "resgated_mean": "pred_resgated_mean",
+    "gdt": "pred_gdt",
     "hom_mpnn": "pred_hom_mpnn",
     "gps": "pred_graphgps",
     "rewired_gps": "pred_corrupt_graphgps",
@@ -342,6 +346,126 @@ class GraphModel(nn.Module):
         return self.head(nodes[:, :-1]).squeeze(-1)
 
 
+class ResGatedLayer(nn.Module):
+    """Edge-conditioned gates with an optional per-graph mean broadcast."""
+
+    def __init__(self, hidden: int, broadcast_mean: bool):
+        super().__init__()
+        self.node_projection = nn.Linear(hidden, 3 * hidden)
+        self.edge_projection = nn.Linear(hidden, 2 * hidden)
+        self.local_norm = nn.LayerNorm(hidden)
+        self.output_norm = nn.LayerNorm(hidden)
+        self.dropout = nn.Dropout(0.1)
+        self.feedforward = nn.Sequential(
+            nn.Linear(hidden, 2 * hidden),
+            nn.GELU(),
+            nn.Dropout(0.1),
+            nn.Linear(2 * hidden, hidden),
+        )
+        self.broadcast_mean = broadcast_mean
+
+    def forward(self, nodes, edge, source, destination):
+        flat = nodes.flatten(0, 1)
+        query, key, value = self.node_projection(flat).chunk(3, dim=-1)
+        edge_gate, edge_value = self.edge_projection(edge).chunk(2, dim=-1)
+        gate = torch.sigmoid(query[destination] + key[source] + edge_gate)
+        message = gate * (value[source] + edge_value)
+        incoming = message.new_zeros(flat.shape)
+        incoming.index_add_(0, destination, message)
+        joined = self.local_norm(nodes + self.dropout(incoming.reshape_as(nodes)))
+        if self.broadcast_mean:
+            joined = joined + joined.mean(dim=1, keepdim=True)
+        return self.output_norm(joined + self.dropout(self.feedforward(joined)))
+
+
+class GDTLayer(nn.Module):
+    """Node-token attention with the shared additive graph bias."""
+
+    def __init__(self, hidden: int, heads: int):
+        super().__init__()
+        self.heads = heads
+        self.qkv = nn.Linear(hidden, 3 * hidden)
+        self.attention_output = nn.Linear(hidden, hidden)
+        self.attention_norm = nn.LayerNorm(hidden)
+        self.output_norm = nn.LayerNorm(hidden)
+        self.dropout = nn.Dropout(0.1)
+        self.feedforward = nn.Sequential(
+            nn.Linear(hidden, 3 * hidden),
+            nn.GELU(),
+            nn.Dropout(0.1),
+            nn.Linear(3 * hidden, hidden),
+        )
+
+    def forward(self, nodes: torch.Tensor, bias: torch.Tensor) -> torch.Tensor:
+        batch, n_nodes, hidden = nodes.shape
+        packed = self.qkv(nodes).reshape(batch, n_nodes, 3, self.heads, hidden // self.heads)
+        query, key, value = packed.permute(2, 0, 3, 1, 4).unbind()
+        attention = F.scaled_dot_product_attention(
+            query, key, value, attn_mask=bias, dropout_p=0.1 if self.training else 0.0,
+        )
+        attention = self.attention_output(attention.transpose(1, 2).reshape_as(nodes))
+        joined = self.attention_norm(nodes + self.dropout(attention))
+        return self.output_norm(joined + self.dropout(self.feedforward(joined)))
+
+
+class GridGDT(GraphModel):
+    """Compact GDT with directed line-feature bias and a shortest-path encoding."""
+
+    def __init__(self, edge_index, hidden, node_dim, edge_dim, retain_new_line_inputs, layers):
+        super().__init__(
+            edge_index, hidden, node_dim, edge_dim, global_attention=False, local_messages=True,
+            retain_new_line_inputs=retain_new_line_inputs, layers=0,
+        )
+        heads = 4
+        self.layers = nn.ModuleList(GDTLayer(hidden, heads) for _ in range(layers))
+        self.edge_bias = nn.Linear(hidden, heads)
+        self.distance_bias = nn.Embedding(17, heads)
+        # Original topology is shared by all scenarios. The only graph edit adds two lines.
+        # Infinity is encoded by 16, the last distance bucket.
+        edges = edge_index.cpu()
+        buses = int(edges.max()) + 1
+        distance = torch.full((buses, buses), 16, dtype=torch.long)
+        distance.fill_diagonal_(0)
+        u, v = edges
+        distance[u, v] = distance[v, u] = 1
+        for k in range(buses):
+            distance = torch.minimum(distance, distance[:, k, None] + distance[None, k, :])
+        self.register_buffer("original_distance", distance, persistent=False)
+
+    def edited_distances(self, endpoints: torch.Tensor) -> torch.Tensor:
+        old = self.original_distance
+        to_a = old[endpoints[:, 0]]
+        to_b = old[endpoints[:, 1]]
+        via_a_b = to_a[:, :, None] + 2 + to_b[:, None, :]
+        via_b_a = via_a_b.transpose(1, 2)
+        old_to_old = torch.minimum(old, torch.minimum(via_a_b, via_b_a))
+        to_new = (torch.minimum(to_a, to_b) + 1).clamp_max(16)
+        upper = torch.cat((old_to_old, to_new[:, :, None]), dim=2)
+        lower = torch.cat((to_new, to_new.new_zeros((len(to_new), 1))), dim=1)
+        return torch.cat((upper, lower[:, None, :]), dim=1)
+
+    def forward(self, inputs: Inputs) -> torch.Tensor:
+        nodes = self.encode_nodes(inputs)
+        batch, n_nodes, _ = nodes.shape
+        edge, source, destination = self.directed_edges(inputs)
+        line_bias = self.edge_bias(edge)
+        # Row is the destination (query), column the source (key).
+        # Add a contribution from each circuit, including parallel circuits.
+        pair_index = destination * n_nodes + source.remainder(n_nodes)
+        heads = line_bias.shape[-1]
+        dense = line_bias.new_zeros((batch * n_nodes * n_nodes, heads))
+        dense.index_add_(0, pair_index, line_bias)
+        bias = dense.reshape(batch, n_nodes, n_nodes, heads)
+        bias = bias + self.distance_bias(self.edited_distances(inputs.message_pair)).to(bias.dtype)
+        bias = bias.permute(0, 3, 1, 2)
+        # Align strides for the memory-efficient CUDA attention kernel.
+        pad = (-n_nodes) % 8
+        bias = F.pad(bias.contiguous(), (0, pad))[..., :n_nodes]
+        for layer in self.layers:
+            nodes = layer(nodes, bias)
+        return self.head(nodes[:, :-1]).squeeze(-1)
+
+
 class HomMPNNLayer(nn.Module):
     """Update directed line states, then sum the updated states at each bus."""
 
@@ -396,11 +520,14 @@ def make_model(
     edge_dim = dataset.edge_dim
     if name == "mlp":
         model = FlatMLP(node_dim, edge_dim, dataset.n_bus, dataset.edge_index.shape[1], hidden)
+    elif name == "gdt":
+        model = GridGDT(dataset.edge_index, hidden, node_dim, edge_dim, retain_new_line_inputs, layers)
     elif name == "hom_mpnn":
         model = HomMPNN(
             dataset.edge_index, hidden, node_dim, edge_dim, retain_new_line_inputs, layers,
         )
     else:
+        gated = name in {"resgated", "resgated_mean"}
         model = GraphModel(
             dataset.edge_index,
             hidden,
@@ -410,8 +537,12 @@ def make_model(
             local_messages=name != "global_only",
             new_edge_messages=name != "no_new_edge_messages",
             retain_new_line_inputs=retain_new_line_inputs,
-            layers=layers,
+            layers=0 if gated else layers,
         )
+        if gated:
+            model.layers = nn.ModuleList(
+                ResGatedLayer(hidden, broadcast_mean=(name == "resgated_mean")) for _ in range(layers)
+            )
     return model.to(dataset.device)
 
 

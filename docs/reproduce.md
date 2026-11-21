@@ -46,3 +46,9 @@ python datacenter_interconnection/workflows/run_edge_seeds.py --source results/b
 This trains GINE on the same five folds for seeds 13, 42, and 2026 and compares its held-out predictions with the archived GraphGPS predictions. The report and per-seed API metrics are saved in `results/gine_attention/summary/`.
 
 The [Windows launchers](../scripts/windows/) use the same default directory layout. They use the active environment's `python` command or the executable specified in `PYTHON_EXE`.
+
+## 5. Compare model depth and graph baselines
+
+Use the frozen folds, preconnection flow features, 40-epoch cap, validation early stopping, and seeds 13, 42 and 2026. The [GINE depth experiment](experiment-results/gine_depth_118/README.md) gives the training command. For three-layer GINE and GraphGPS use `--models gine gps --layers 3 --hidden 64`. For the two ResGated models use `--models resgated resgated_mean --layers 3 --hidden 68`. Use `--models gdt --layers 3 --hidden 64` for GDT and `--models hom_mpnn --layers 5 --hidden 60` for Hom-MPNN. Give each model family its own output directory for every seed.
+
+`hpc4/collect-baselines.py` checks the five fold identities and aggregates the HPC4 predictions. `build-comparison.py` compares the resulting packet with the teammate archive and renders the Markdown and JSON reports. With completed same-environment three-layer controls, pass their output folder as `--depth-controls` to the collector and pass `--matched-three-layer` to the report builder. Use `--help` on each script for the directory arguments.

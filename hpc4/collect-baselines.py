@@ -88,6 +88,7 @@ def main():
     parser.add_argument("--depth-run", type=Path, required=True)
     parser.add_argument("--baseline-run", type=Path, required=True)
     parser.add_argument("--hom-run", type=Path)
+    parser.add_argument("--depth-controls", type=Path, help="HPC4 output from the matched three-layer models.")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     original = args.depth_run
@@ -101,6 +102,11 @@ def main():
     ]
     if args.hom_run is not None:
         specs.append(("hom_mpnn", args.hom_run / "hom_mpnn", "hom_mpnn", "pred_hom_mpnn", ""))
+    if args.depth_controls is not None:
+        specs.extend([
+            ("gine3", args.depth_controls, "gine", "pred_gine", ""),
+            ("gps", args.depth_controls, "gps", "pred_graphgps", ""),
+        ])
     packet = collect(specs, original / "data/folds")
     output = args.output or run / "benchmark-errors.npz"
     temporary = output.with_suffix(".tmp.npz")
