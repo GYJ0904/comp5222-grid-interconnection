@@ -45,4 +45,15 @@ python datacenter_interconnection/workflows/run_edge_seeds.py --source results/b
 
 This trains GINE on the same five folds for seeds 13, 42, and 2026 and compares its held-out predictions with the archived GraphGPS predictions. The report and per-seed API metrics are saved in `results/gine_attention/summary/`.
 
+## 5. Bin errors by hop distance from the endpoints
+
+```sh
+python datacenter_interconnection/evaluation/report_hop_distance.py \
+  --reference results/path_flow/predictions --data results/base/ieee118/data.npz \
+  --runs results/edge_seeds --runs results/gine_attention \
+  --audit results/base/ieee118/data.audit.json --out results/hop_distance --gains
+```
+
+This pools the multi-seed GraphGPS ablations, the multi-seed GINE run, and the Flat MLP from the reference folds, then bins the true path effect and each model's error by hop distance to the nearer endpoint. Tables, a report, and one figure per operating profile are saved in `results/hop_distance/`.
+
 The [Windows launchers](../scripts/windows/) use the same default directory layout. They use the active environment's `python` command or the executable specified in `PYTHON_EXE`.

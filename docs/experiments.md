@@ -27,6 +27,21 @@ The high-load IEEE 118-bus evaluation includes 23,710 paired-feasible held-out s
 
 Preconnection flow features and global attention both improved high-load prediction. In the matched multi-seed ablation, the additional benefit of new-edge message passing remains uncertain. In the typical operating profile, adding global attention reduced average MAE by 0.016, with gains varying by seed.
 
+## Diagnostic: error versus hop distance
+
+To test whether price effects travel across the grid, each existing bus is binned by its hop distance to the nearer endpoint of its scenario's pair on the pre-connection grid. Each bin averages the absolute true path effect and each model's absolute error over scenarios and buses, with 95% intervals from a paired bootstrap over endpoint pairs. The GINE-minus-GraphGPS gain per bin shows where local message passing loses ground to global attention.
+
+Run it after the archived runs exist:
+
+```sh
+python datacenter_interconnection/evaluation/report_hop_distance.py \
+  --reference results/path_flow/predictions --data results/base/ieee118/data.npz \
+  --runs results/edge_seeds --runs results/gine_attention \
+  --audit results/base/ieee118/data.audit.json --out results/hop_distance --gains
+```
+
+It reads the multi-seed GraphGPS ablations from `results/edge_seeds`, the multi-seed GINE run from `results/gine_attention`, and the Flat MLP from the reference folds. The output folder receives `report.md`, `hop_distance.csv`, and one figure per operating profile.
+
 ## Archived experiment reports
 
 - [Original IEEE 14-bus and 118-bus price-change experiments](experiment-results/main/report.md)

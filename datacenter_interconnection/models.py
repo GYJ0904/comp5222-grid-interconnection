@@ -418,7 +418,7 @@ def train(
     permutation = torch.Generator().manual_seed(seed)
     model = make_model(name, dataset, args.hidden, args.retain_new_line_inputs)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-4)
-    loss_fn = nn.SmoothL1Loss()
+    loss_fn = nn.L1Loss() if args.loss == "l1" else nn.SmoothL1Loss()
     rewired = name == "rewired_gps"
     best_value = float("inf")
     best_parameters = None
@@ -553,6 +553,24 @@ def run_fold(
     if min(len(train_np), len(val_np), len(eval_np)) == 0:
         raise ValueError(f"No feasible samples for training, validation, or evaluation in fold {fold}.")
 
+    # Exclude extreme-label scenarios from training and validation only.
+    # Evaluation rows are never filtered, so every model is scored on identical rows.
+    dropped_train: np.ndarray = np.array([], dtype=np.int64)
+    dropped_val: np.ndarray = np.array([], dtype=np.int64)
+    if args.train_label_cap is not None:
+        # target_available rows are finite, so an ordinary maximum suffices.
+        train_extreme = np.max(np.abs(dataset.y[train_np]), axis=1) > args.train_label_cap
+        val_extreme = np.max(np.abs(dataset.y[val_np]), axis=1) > args.train_label_cap
+        dropped_train = train_np[train_extreme]
+        dropped_val = val_np[val_extreme]
+        train_np = np.setdiff1d(train_np, dropped_train)
+        val_np = np.setdiff1d(val_np, dropped_val)
+        print(
+            f"fold={fold} label cap={args.train_label_cap} dropped "
+            f"train={len(dropped_train)} validation={len(dropped_val)} scenarios",
+            flush=True,
+        )
+
     metadata = {
         "fingerprint": fingerprint,
         "target": dataset.target_name,
@@ -560,6 +578,9 @@ def run_fold(
         "training_seed": args.seed,
         "rewire_seed": dataset.rewire_seed,
         "retain_new_line_inputs": args.retain_new_line_inputs,
+        "train_label_cap": args.train_label_cap,
+        "dropped_train_scenarios": dropped_train.tolist(),
+        "dropped_val_scenarios": dropped_val.tolist(),
         "training_groups": train_groups.tolist(),
         "validation_groups": val_groups.tolist(),
         "evaluation_groups": eval_groups.tolist(),
@@ -641,6 +662,10 @@ def main() -> None:
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--fold", type=int, help="Run one zero-based fold for parallel execution.")
     parser.add_argument("--reference-folds", type=Path, help="Use saved training, validation, and evaluation groups.")
+    parser.add_argument("--train-label-cap", type=float, default=None,
+                        help="Exclude training and validation scenarios whose max |target| exceeds this value ($/MWh). Evaluation rows are unchanged.")
+    parser.add_argument("--loss", choices=("smoothl1", "l1"), default="smoothl1",
+                        help="Training loss. The default reproduces the archived SmoothL1 runs.")
     args = parser.parse_args()
     if args.hidden < 4 or args.hidden % 4:
         parser.error("--hidden must be a positive multiple of four for attention heads.")
@@ -652,6 +677,8 @@ def main() -> None:
         parser.error("Specify each model once.")
     if "no_new_edge_messages" in args.models and not args.retain_new_line_inputs:
         parser.error("The no-new-edge-messages ablation requires --retain-new-line-inputs.")
+    if args.train_label_cap is not None and not (args.train_label_cap > 0):
+        parser.error("--train-label-cap must be positive when set.")
     if args.rewire_seed is None:
         args.rewire_seed = args.seed
     if min(args.seed, args.rewire_seed) < 0:
@@ -671,6 +698,7 @@ def main() -> None:
         for key in (
             "models", "epochs", "patience", "batch_size", "hidden", "seed",
             "learning_rate", "folds", "precision", "target", "rewire_seed", "retain_new_line_inputs",
+            "train_label_cap", "loss",
         )
     }
     data_hash = hashlib.sha256()
