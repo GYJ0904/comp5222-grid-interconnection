@@ -1,5 +1,7 @@
 # COMP5222 Experiment Design v2 — IEEE 118-Bus Interconnection
 
+The 12 learned configurations finished 180 fits. The test set contains all 75,550 paired-feasible scenarios. GraphGPS achieved the lowest high-load endpoint-pair MAE (19.140). GDT (0.583) and ResGated with a global mean (0.584) had the lowest normal-load MAE. [Completed comparison](experiment-results/v2-118-bus.md) · [Per-seed results and paired intervals](experiment-results/v2-118-bus.json)
+
 ## 1. Prediction task and data splits
 
 Given the preconnection grid state, the planned data center demand, two candidate connection buses, and the proposed line parameters, predict the signed difference in locational marginal price (LMP) at each of the 118 original buses, in USD/MWh.
@@ -136,5 +138,5 @@ python datacenter_interconnection/models.py \
 | GraphGPS | `--models gps --layers 3 --hidden 64` |
 | New line message ablation | `--models gps rewired_gps no_new_edge_messages --layers 3 --hidden 64`, with `--retain-new-line-inputs` and fixed `--rewire-seed 13` |
 
-The command uses POSIX shell line continuations. In PowerShell, place the command on a single line. Use `--device cpu` for a basic functionality check. The shared input files support the listed configurations. Apply the same filter and loss flags to every learned configuration. For the flow-feature ablation, omit `--flow-features` only after verifying that this preserves preconnection flow inputs and removes only the three estimated features. Verify all flags and model variants against the actual training branch before launching.
+The command uses POSIX shell line continuations. In PowerShell, place the command on a single line. Use `--device cpu` for a basic functionality check. The shared input files support the listed configurations. Apply the same filter and loss flags to every learned configuration. For the flow-feature ablation, keep the same `--flow-features` file and add `--mask-estimated-flow`. This sets the three estimated input channels to zero after normalization and preserves preconnection flows and model size. Verify all flags and model variants against the actual training branch before launching.
 

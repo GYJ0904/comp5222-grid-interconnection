@@ -1,5 +1,7 @@
 # COMP5222 实验设计 v2——IEEE 118 节点数据中心接入问题
 
+完成了 12 种配置、共 180 次训练。测试保留全部 75,550 个双方案可行场景。高负载下 GraphGPS 的接点等权 MAE 最低（19.140）。正常负载下，GDT（0.583）和 ResGated + global mean（0.584）误差最低。[完整对比](experiment-results/v2-118-bus.md) · [逐种子结果与配对区间](experiment-results/v2-118-bus.json)
+
 ## 1. 预测任务与数据划分
 
 给定数据中心接入前的电网运行状态、计划接入的数据中心负荷、两个候选接入节点以及拟建线路的参数，预测原有 118 个电网节点的节点边际电价（LMP）差值。差值带正负号，单位为 USD/MWh。
@@ -135,4 +137,4 @@ python datacenter_interconnection/models.py \
 | GraphGPS | `--models gps --layers 3 --hidden 64` |
 | 新线路消息消融 | `--models gps rewired_gps no_new_edge_messages --layers 3 --hidden 64`，并使用 `--retain-new-line-inputs` 和固定的 `--rewire-seed 13` |
 
-上述命令使用 POSIX shell 换行续写方式。在 PowerShell 中，请将命令写成一行。可使用 `--device cpu` 进行基本功能检查。共享输入文件支持表中列出的配置。对每个学习型模型使用相同的过滤和损失函数参数。进行潮流特征消融时，只有在确认省略 `--flow-features` 会保留接入前潮流输入、且仅移除三个估计特征后，才可省略该参数。启动实验前，应针对实际训练分支核对所有参数和模型变体。
+上述命令使用 POSIX shell 换行续写方式。在 PowerShell 中，请将命令写成一行。可使用 `--device cpu` 进行基本功能检查。共享输入文件支持表中列出的配置。对每个学习型模型使用相同的过滤和损失函数参数。进行潮流特征消融时，保留 `--flow-features` 并添加 `--mask-estimated-flow`。它在归一化后将三项估算特征置零，保留原有接入前潮流和模型参数量。启动实验前，应针对实际训练分支核对所有参数和模型变体。

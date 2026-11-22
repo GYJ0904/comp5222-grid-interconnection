@@ -20,6 +20,7 @@ from torch.nn import functional as F
 
 MODEL_KEYS = {
     "mlp": "pred_flat_mlp",
+    "tabm": "pred_tabm",
     "gine": "pred_gine",
     "resgated": "pred_resgated",
     "resgated_mean": "pred_resgated_mean",
@@ -185,7 +186,10 @@ class Dataset:
 
 
 class Normalizer:
-    def __init__(self, dataset: Dataset, train_rows: torch.Tensor):
+    def __init__(
+        self, dataset: Dataset, train_rows: torch.Tensor, mask_estimated_flow: bool = False,
+    ):
+        self.mask_estimated_flow = mask_estimated_flow
         self.node_mean, self.node_scale, self.edge_mean, self.edge_scale = (
             dataset.feature_scales(train_rows)
         )
@@ -203,6 +207,8 @@ class Normalizer:
         if self.edge_mean.numel() > 6:
             edges[..., 6] = regular_edge[..., 6] / self.edge_scale[6]
             edges[..., 6:] = edges[..., 6:] * (1 - is_new)
+            if self.mask_estimated_flow:
+                edges[..., 6:] = 0
         edges = torch.cat((edges, is_new), dim=-1)
         return Inputs(nodes, edges, samples.pair, samples.message_pair)
 
@@ -220,6 +226,24 @@ class FlatMLP(nn.Module):
             nn.GELU(),
             nn.Dropout(0.1),
             nn.Linear(width, n_bus),
+        )
+
+    def forward(self, inputs: Inputs) -> torch.Tensor:
+        return self.network(torch.cat((inputs.node.flatten(1), inputs.edge.flatten(1)), dim=-1))
+
+
+class TabMBaseline(nn.Module):
+    def __init__(self, n_features: int, n_bus: int):
+        super().__init__()
+        from tabm import TabM
+
+        self.network = TabM.make(
+            n_num_features=n_features,
+            d_out=n_bus,
+            n_blocks=2,
+            d_block=96,
+            k=8,
+            dropout=0.1,
         )
 
     def forward(self, inputs: Inputs) -> torch.Tensor:
@@ -528,6 +552,9 @@ def make_model(
     edge_dim = dataset.edge_dim
     if name == "mlp":
         model = FlatMLP(node_dim, edge_dim, dataset.n_bus, dataset.edge_index.shape[1], hidden)
+    elif name == "tabm":
+        n_features = node_dim * (dataset.n_bus + 1) + edge_dim * (dataset.edge_index.shape[1] + 2)
+        model = TabMBaseline(n_features, dataset.n_bus)
     elif name == "gdt":
         model = GridGDT(dataset.edge_index, hidden, node_dim, edge_dim, retain_new_line_inputs, layers)
     elif name == "hom_mpnn":
@@ -597,7 +624,10 @@ def predict(
             inputs = scale.transform(dataset.inputs(row, rewired))
             with torch.autocast(device_type=dataset.device.type, dtype=torch.bfloat16, enabled=mixed_precision):
                 outputs = model(inputs)
-            outputs = outputs.float() * scale.target_scale + scale.target_mean
+            outputs = outputs.float()
+            if outputs.ndim == 3:
+                outputs = outputs.mean(dim=1)
+            outputs = outputs * scale.target_scale + scale.target_mean
             predictions.append(outputs.cpu().numpy())
     return np.concatenate(predictions, axis=0)
 
@@ -619,13 +649,16 @@ def train(
     permutation = torch.Generator().manual_seed(seed)
     model = make_model(name, dataset, args.hidden, args.retain_new_line_inputs, args.layers)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-4)
-    loss_fn = nn.SmoothL1Loss()
+    loss_fn = nn.L1Loss() if args.loss == "l1" else nn.SmoothL1Loss()
     rewired = name == "rewired_gps"
     best_value = float("inf")
     best_parameters = None
     best_epoch = 0
     epochs_run = 0
-    actual_val = dataset.y[val_rows.cpu().numpy()]
+    val_indices = val_rows.cpu().numpy()
+    actual_val = dataset.y[val_indices]
+    val_profile = dataset.bg_profile[dataset.background[val_indices]]
+    best_profile_mae = {}
     n_params = sum(param.numel() for param in model.parameters())
     for epoch in range(1, args.epochs + 1):
         model.train()
@@ -639,6 +672,9 @@ def train(
                 device_type=dataset.device.type, dtype=torch.bfloat16, enabled=args.mixed_precision
             ):
                 estimate = model(inputs)
+            if estimate.ndim == 3:
+                # Supervise every TabM member and average their predictions at evaluation.
+                target = target[:, None, :].expand_as(estimate)
             loss = loss_fn(estimate.float(), target)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 5.0)
@@ -647,12 +683,17 @@ def train(
         validation = predict(
             model, dataset, scale, val_rows, args.batch_size, rewired, args.mixed_precision
         )
-        val_mae = float(np.abs(validation - actual_val).mean())
+        absolute_error = np.abs(validation - actual_val)
+        val_mae = float(absolute_error.mean())
         if not math.isfinite(val_mae):
             raise RuntimeError(f"Non-finite validation MAE for {name} fold {fold} epoch {epoch}")
         if val_mae < best_value - 1e-7:
             best_value = val_mae
             best_epoch = epoch
+            best_profile_mae = {
+                str(dataset.profile_names[profile]): float(absolute_error[val_profile == profile].mean())
+                for profile in np.unique(val_profile)
+            }
             best_parameters = {
                 key: value.detach().cpu().clone() for key, value in model.state_dict().items()
             }
@@ -686,6 +727,7 @@ def train(
             "layers": args.layers,
             "model": name,
             "retain_new_line_inputs": args.retain_new_line_inputs,
+            "mask_estimated_flow": args.mask_estimated_flow,
         },
         temp,
     )
@@ -697,6 +739,7 @@ def train(
         "epochs_run": epochs_run,
         "best_epoch": best_epoch,
         "validation_mae": best_value,
+        "validation_mae_by_profile": best_profile_mae,
         "duration_seconds": time.monotonic() - started,
         "device": str(dataset.device),
         "mixed_precision": "bfloat16" if args.mixed_precision else "float32",
@@ -745,6 +788,13 @@ def run_fold(
     train_np = np.flatnonzero(np.isin(dataset.pair_id, train_groups) & dataset.target_available)
     val_np = np.flatnonzero(np.isin(dataset.pair_id, val_groups) & dataset.target_available)
     eval_np = eval_all[dataset.target_available[eval_all]]
+    train_excluded = np.array([], dtype=np.int64)
+    val_excluded = np.array([], dtype=np.int64)
+    if args.train_label_cap is not None:
+        train_outliers = (np.abs(dataset.y[train_np]) > args.train_label_cap).any(axis=1)
+        val_outliers = (np.abs(dataset.y[val_np]) > args.train_label_cap).any(axis=1)
+        train_excluded, val_excluded = train_np[train_outliers], val_np[val_outliers]
+        train_np, val_np = train_np[~train_outliers], val_np[~val_outliers]
     result_path = args.out / f"fold_{fold}.npz"
     metadata_path = args.out / f"fold_{fold}.json"
     if result_path.is_file() and metadata_path.is_file():
@@ -758,6 +808,18 @@ def run_fold(
 
     metadata = {
         "fingerprint": fingerprint,
+        "training_config": args.training_config,
+        "runtime": {
+            "torch_version": torch.__version__,
+            "cuda_version": torch.version.cuda,
+            "device_name": torch.cuda.get_device_name(dataset.device) if dataset.device.type == "cuda" else "cpu",
+        },
+        "label_filter": {
+            "training_kept": len(train_np),
+            "validation_kept": len(val_np),
+            "training_excluded_ids": train_excluded.tolist(),
+            "validation_excluded_ids": val_excluded.tolist(),
+        },
         "target": dataset.target_name,
         "fold": fold,
         "training_seed": args.seed,
@@ -787,7 +849,13 @@ def run_fold(
     train_rows = dataset.tensor(train_np, torch.long)
     val_rows = dataset.tensor(val_np, torch.long)
     eval_rows = dataset.tensor(eval_np, torch.long)
-    normalization = Normalizer(dataset, train_rows)
+    normalization = Normalizer(dataset, train_rows, args.mask_estimated_flow)
+    metadata["training_target_std"] = normalization.target_scale.item()
+    print(
+        f"fold={fold} train_removed={train_excluded.tolist()} val_removed={val_excluded.tolist()} "
+        f"test_rows={len(eval_np)} target_std={metadata['training_target_std']:.3f}",
+        flush=True,
+    )
     for name in args.models:
         part = args.out / f"fold_{fold}_{name}.npz"
         if part.is_file():
@@ -827,6 +895,11 @@ def main() -> None:
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--flow-features", type=Path, help="Precomputed flow differences and headroom per line.")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--mask-estimated-flow", action="store_true",
+                        help="Zero only the three estimated flow channels in normalized inputs.")
+    parser.add_argument("--train-label-cap", type=float,
+                        help="Exclude train/validation scenarios with any |label| above this value.")
+    parser.add_argument("--loss", choices=("smooth_l1", "l1"), default="smooth_l1")
     parser.add_argument("--device", default="auto")
     parser.add_argument("--precision", choices=("auto", "float32"), default="auto")
     parser.add_argument("--target", choices=("total", "path"), default="total")
@@ -846,6 +919,12 @@ def main() -> None:
     parser.add_argument("--fold", type=int, help="Run one zero-based fold for parallel execution.")
     parser.add_argument("--reference-folds", type=Path, help="Use saved training, validation, and evaluation groups.")
     args = parser.parse_args()
+    if args.mask_estimated_flow and args.flow_features is None:
+        parser.error("--mask-estimated-flow requires --flow-features.")
+    if args.train_label_cap is not None and (
+        not math.isfinite(args.train_label_cap) or args.train_label_cap <= 0
+    ):
+        parser.error("--train-label-cap must be positive and finite.")
     if args.hidden < 4 or args.hidden % 4:
         parser.error("--hidden must be a positive multiple of four for attention heads.")
     if min(args.epochs, args.batch_size, args.threads, args.patience, args.layers) < 1 or args.folds < 2:
@@ -875,6 +954,7 @@ def main() -> None:
         for key in (
             "models", "epochs", "patience", "batch_size", "hidden", "layers", "seed",
             "learning_rate", "folds", "precision", "target", "rewire_seed", "retain_new_line_inputs",
+            "mask_estimated_flow", "train_label_cap", "loss",
         )
     }
     data_hash = hashlib.sha256()
@@ -891,6 +971,11 @@ def main() -> None:
             for block in iter(lambda: handle.read(1 << 20), b""):
                 feature_hash.update(block)
         config["flow_features_sha256"] = feature_hash.hexdigest()
+    if "tabm" in args.models:
+        from importlib.metadata import version
+
+        config["tabm_version"] = version("tabm")
+        config["rtdl_num_embeddings_version"] = version("rtdl-num-embeddings")
     config["trainer_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     groups_by_fold = None
     if args.reference_folds is not None:
@@ -904,6 +989,7 @@ def main() -> None:
                 "training_groups", "validation_groups", "evaluation_groups",
             )))
         config["reference_folds_sha256"] = fold_hash.hexdigest()
+    args.training_config = config
     fingerprint = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
     dataset = Dataset(
         args.data, device, args.seed, args.target, args.flow_features, rewire_seed=args.rewire_seed,
