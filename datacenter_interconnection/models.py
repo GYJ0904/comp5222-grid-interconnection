@@ -45,13 +45,14 @@ class Inputs:
 
 def endpoint_pe_rwse(edge_index: np.ndarray, pairs: np.ndarray, buses: int) -> np.ndarray:
     """Two preconnection hop distances and three candidate-graph return probabilities."""
-    from scipy.sparse.csgraph import shortest_path
-
     original = np.zeros((buses, buses), dtype=np.float32)
     source, destination = edge_index
     original[source, destination] = 1
     original[destination, source] = 1
-    hops = shortest_path(original, directed=False, unweighted=True)
+    hops = np.where(original > 0, 1.0, np.inf)
+    np.fill_diagonal(hops, 0)
+    for via in range(buses):
+        np.minimum(hops, hops[:, via, None] + hops[None, via, :], out=hops)
     # A disconnected endpoint is farther than any finite path.
     hops = np.where(np.isfinite(hops), hops, buses)
     encoded = np.empty((len(pairs), buses + 1, 5), dtype=np.float32)
