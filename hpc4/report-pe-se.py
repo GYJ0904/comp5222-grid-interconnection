@@ -18,8 +18,7 @@ BASE_REPORT = ROOT / "docs/experiment-results/v2-118-bus"
 PARAMETERS = 131780
 
 
-def verify_training(baseline, encoded, report, trainer):
-    trainer_hash = hashlib.sha256(trainer.read_bytes()).hexdigest()
+def verify_training(baseline, encoded, report, trainer_hash, mask=None):
     for seed in SEEDS:
         for fold in range(5):
             subpath = f"seed_{seed}/fold_{fold}.json"
@@ -34,8 +33,12 @@ def verify_training(baseline, encoded, report, trainer):
                 raise ValueError("The experiment must record its new trainer hash.")
             if new_config.pop("trainer_sha256") != trainer_hash:
                 raise ValueError(f"Unexpected encoding trainer at {subpath}")
-            if new_config.pop("endpoint_pe_rwse", False) is not True or new_config != old_config:
-                raise ValueError(f"Training configuration differs at {subpath}")
+            if (
+                new_config.pop("endpoint_pe_rwse", False) is not True
+                or new_config.pop("mask_graph_encoding", None) != mask
+                or new_config != old_config
+            ):
+                raise ValueError(f"Training configuration differs at {encoded / subpath}")
             for key in ("label_filter", "training_target_std", "runtime"):
                 if new[key] != old[key]:
                     raise ValueError(f"Different {key} at {subpath}")
@@ -44,7 +47,6 @@ def verify_training(baseline, encoded, report, trainer):
             model = new["models"]["gps"]
             if model["parameter_count"] != PARAMETERS or model["mixed_precision"] != "bfloat16":
                 raise ValueError(f"Unexpected model size or precision at {subpath}")
-    return trainer_hash
 
 
 def scored_cohorts(packet):
@@ -56,6 +58,17 @@ def scored_cohorts(packet):
     }
 
 
+def verify_scores(archived, metrics, context):
+    for key, value in metrics.items():
+        if isinstance(value, dict):
+            matches = all(np.isclose(item, archived[key][str(seed)], atol=1e-10, rtol=0)
+                          for seed, item in value.items())
+        else:
+            matches = np.isclose(value, archived[key], atol=1e-10, rtol=0)
+        if not matches:
+            raise ValueError(f"Archived scores differ for {context}/{key}")
+
+
 def add_scores(report, packet, scoring):
     report["models"][LABEL] = json.loads(packet["metadata"].item())["models"][LABEL]
     for cohort, mask in scored_cohorts(packet).items():
@@ -65,16 +78,7 @@ def add_scores(report, packet, scoring):
             raise ValueError(f"Unexpected evaluation cohort: {cohort}")
         baseline = packet["gps"][..., mask].astype(np.float64)
         candidate = packet[LABEL][..., mask].astype(np.float64)
-        baseline_metrics = scoring["summarize"](baseline, pairs)
-        archived = result["metrics"]["gps"]
-        for key, value in baseline_metrics.items():
-            if isinstance(value, dict):
-                matches = all(np.isclose(item, archived[key][str(seed)], atol=1e-10, rtol=0)
-                              for seed, item in value.items())
-            else:
-                matches = np.isclose(value, archived[key], atol=1e-10, rtol=0)
-            if not matches:
-                raise ValueError(f"Archived baseline differs for {cohort}/{key}")
+        verify_scores(result["metrics"]["gps"], scoring["summarize"](baseline, pairs), cohort)
         metrics = scoring["summarize"](candidate, pairs)
         metrics["relative_improvement_vs_zero"] = (
             1 - metrics["endpoint_pair_mae"] / result["metrics"]["zero"]["endpoint_pair_mae"]
@@ -135,8 +139,8 @@ def main():
     report = json.loads(BASE_REPORT.with_suffix(".json").read_text())
     baseline = args.baseline_run / "predictions/gps"
     encoded = args.run / "predictions" / LABEL
-    trainer = ROOT / "datacenter_interconnection/models.py"
-    trainer_hash = verify_training(baseline, encoded, report, trainer)
+    trainer_hash = hashlib.sha256((ROOT / "datacenter_interconnection/models.py").read_bytes()).hexdigest()
+    verify_training(baseline, encoded, report, trainer_hash)
 
     scoring = runpy.run_path(str(ROOT / "build-comparison.py"))
     packet = scoring["collect"]([

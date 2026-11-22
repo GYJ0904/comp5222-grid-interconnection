@@ -77,6 +77,7 @@ class Dataset:
         self, path: Path, device: torch.device, seed: int, target: str = "total",
         flow_features: Path | None = None, rewire_seed: int | None = None,
         use_endpoint_pe_rwse: bool = False,
+        mask_graph_encoding: str | None = None,
     ):
         with np.load(path, allow_pickle=False) as file:
             arrays = {name: file[name] for name in file.files}
@@ -107,7 +108,11 @@ class Dataset:
         self.edge_index = torch.as_tensor(arrays["edge_index"], dtype=torch.long, device=device)
         self.node_encoding = None
         if use_endpoint_pe_rwse:
-            self.node_encoding = self.tensor(endpoint_pe_rwse(arrays["edge_index"], pairs, self.n_bus))
+            encoding = endpoint_pe_rwse(arrays["edge_index"], pairs, self.n_bus)
+            if mask_graph_encoding is not None:
+                channels = {"endpoint-pe": slice(0, 2), "rwse": slice(2, 5)}
+                encoding[..., channels[mask_graph_encoding]] = 0
+            self.node_encoding = self.tensor(encoding)
             self.encoding_pair = self.tensor(self.pair_id, torch.long)
 
         # Use only information available before the new interconnection.
@@ -945,6 +950,8 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--endpoint-pe-rwse", action="store_true",
                         help="Add distances to the two endpoints and 2/4/8-step return probabilities.")
+    parser.add_argument("--mask-graph-encoding", choices=("endpoint-pe", "rwse"),
+                        help="Zero the selected encoding channels while retaining the joint model size.")
     parser.add_argument("--mask-estimated-flow", action="store_true",
                         help="Zero only the three estimated flow channels in normalized inputs.")
     parser.add_argument("--train-label-cap", type=float,
@@ -969,6 +976,8 @@ def main() -> None:
     parser.add_argument("--fold", type=int, help="Run one zero-based fold for parallel execution.")
     parser.add_argument("--reference-folds", type=Path, help="Use saved training, validation, and evaluation groups.")
     args = parser.parse_args()
+    if args.mask_graph_encoding and not args.endpoint_pe_rwse:
+        parser.error("--mask-graph-encoding requires --endpoint-pe-rwse.")
     if args.mask_estimated_flow and args.flow_features is None:
         parser.error("--mask-estimated-flow requires --flow-features.")
     if args.train_label_cap is not None and (
@@ -1028,6 +1037,8 @@ def main() -> None:
         config["rtdl_num_embeddings_version"] = version("rtdl-num-embeddings")
     if args.endpoint_pe_rwse:
         config["endpoint_pe_rwse"] = True
+    if args.mask_graph_encoding:
+        config["mask_graph_encoding"] = args.mask_graph_encoding
     config["trainer_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     groups_by_fold = None
     if args.reference_folds is not None:
@@ -1046,6 +1057,7 @@ def main() -> None:
     dataset = Dataset(
         args.data, device, args.seed, args.target, args.flow_features,
         rewire_seed=args.rewire_seed, use_endpoint_pe_rwse=args.endpoint_pe_rwse,
+        mask_graph_encoding=args.mask_graph_encoding,
     )
     print(
         f"device={device} target={args.target} eligible={dataset.target_available.sum()} "
