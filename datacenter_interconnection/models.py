@@ -43,17 +43,46 @@ class Inputs:
     message_pair: torch.Tensor
 
 
+def endpoint_pe_rwse(edge_index: np.ndarray, pairs: np.ndarray, buses: int) -> np.ndarray:
+    """Two preconnection hop distances and three candidate-graph return probabilities."""
+    from scipy.sparse.csgraph import shortest_path
+
+    original = np.zeros((buses, buses), dtype=np.float32)
+    source, destination = edge_index
+    original[source, destination] = 1
+    original[destination, source] = 1
+    hops = shortest_path(original, directed=False, unweighted=True)
+    # A disconnected endpoint is farther than any finite path.
+    hops = np.where(np.isfinite(hops), hops, buses)
+    encoded = np.empty((len(pairs), buses + 1, 5), dtype=np.float32)
+    encoded[:, :buses, :2] = hops[pairs].transpose(0, 2, 1)
+    encoded[:, buses, :2] = 1  # The new node connects directly to both endpoints.
+
+    edited = np.zeros((buses + 1, buses + 1), dtype=np.float32)
+    edited[:buses, :buses] = original
+    for index, pair in enumerate(pairs):
+        edited[buses, :] = edited[:, buses] = 0
+        edited[buses, pair] = edited[pair, buses] = 1
+        degree = edited.sum(axis=1, keepdims=True).clip(min=1)
+        transition = edited / degree
+        for channel in (2, 3, 4):
+            transition = transition @ transition
+            encoded[index, :, channel] = transition.diagonal()
+    return encoded
+
+
 class Dataset:
     def __init__(
         self, path: Path, device: torch.device, seed: int, target: str = "total",
         flow_features: Path | None = None, rewire_seed: int | None = None,
+        use_endpoint_pe_rwse: bool = False,
     ):
         with np.load(path, allow_pickle=False) as file:
             arrays = {name: file[name] for name in file.files}
 
         self.pair = arrays["pair"].astype(np.int64)
         self.pair = np.sort(self.pair, axis=1)
-        _, self.pair_id = np.unique(self.pair, axis=0, return_inverse=True)
+        pairs, self.pair_id = np.unique(self.pair, axis=0, return_inverse=True)
         self.background = arrays["bg_id"].astype(np.int64)
         self.bg_profile = arrays["bg_profile"].astype(np.int64)
         self.profile_names = arrays["profile_names"]
@@ -75,6 +104,10 @@ class Dataset:
         self.device = device
         self.n_bus = self.y.shape[1]
         self.edge_index = torch.as_tensor(arrays["edge_index"], dtype=torch.long, device=device)
+        self.node_encoding = None
+        if use_endpoint_pe_rwse:
+            self.node_encoding = self.tensor(endpoint_pe_rwse(arrays["edge_index"], pairs, self.n_bus))
+            self.encoding_pair = self.tensor(self.pair_id, torch.long)
 
         # Use only information available before the new interconnection.
         prior_node = np.concatenate(
@@ -122,6 +155,9 @@ class Dataset:
         self.old_node = self.tensor(prior_node)
         self.old_edge = self.tensor(prior_edge)
         self.new_node = self.tensor(preceding_new_node)
+        self.node_dim = self.old_node.shape[-1] + 3
+        if self.node_encoding is not None:
+            self.node_dim += self.node_encoding.shape[-1]
         self.new_edge = self.tensor(new_edge)
         self.flow_features = None
         if flow_features is not None:
@@ -146,6 +182,8 @@ class Dataset:
         endpoints = self.true_pair[rows]
         new_nodes = self.new_node[rows, None, :]
         nodes = torch.cat((self.old_node[bgs], new_nodes), dim=1)
+        if self.node_encoding is not None:
+            nodes = torch.cat((nodes, self.node_encoding[self.encoding_pair[rows]]), dim=-1)
         indicators = nodes.new_zeros((len(rows), self.n_bus + 1, 3))
         sample = torch.arange(len(rows), device=self.device)
         indicators[:, self.n_bus, 0] = 1
@@ -169,6 +207,15 @@ class Dataset:
         new_edge = self.new_edge[train_rows, :, :-1].flatten(0, 1)
         node = torch.cat((old_node, new_node), dim=0)
         edge = torch.cat((old_edge, new_edge), dim=0)
+        node_mean = node.mean(dim=0)
+        node_scale = node.std(dim=0, unbiased=False)
+        if self.node_encoding is not None:
+            # Fit the topology channels on training pairs only, weighting each pair once.
+            pair_groups = self.encoding_pair[train_rows].unique()
+            encoding = self.node_encoding[pair_groups].flatten(0, 1)
+            encoding_std, encoding_mean = torch.std_mean(encoding, dim=0, unbiased=False)
+            node_mean = torch.cat((node_mean, encoding_mean))
+            node_scale = torch.cat((node_scale, encoding_std))
         edge_mean = edge.mean(dim=0)
         edge_scale = edge.std(dim=0, unbiased=False)
         if self.flow_features is not None:
@@ -178,8 +225,8 @@ class Dataset:
             edge_mean = torch.cat((edge_mean, flow_mean))
             edge_scale = torch.cat((edge_scale, flow_scale))
         return (
-            node.mean(dim=0),
-            node.std(dim=0, unbiased=False).clamp_min(1e-6),
+            node_mean,
+            node_scale.clamp_min(1e-6),
             edge_mean,
             edge_scale.clamp_min(1e-6),
         )
@@ -548,7 +595,7 @@ def make_model(
     name: str, dataset: Dataset, hidden: int, retain_new_line_inputs: bool = False,
     layers: int = 3,
 ) -> nn.Module:
-    node_dim = dataset.old_node.shape[-1] + 3
+    node_dim = dataset.node_dim
     edge_dim = dataset.edge_dim
     if name == "mlp":
         model = FlatMLP(node_dim, edge_dim, dataset.n_bus, dataset.edge_index.shape[1], hidden)
@@ -895,6 +942,8 @@ def main() -> None:
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--flow-features", type=Path, help="Precomputed flow differences and headroom per line.")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--endpoint-pe-rwse", action="store_true",
+                        help="Add distances to the two endpoints and 2/4/8-step return probabilities.")
     parser.add_argument("--mask-estimated-flow", action="store_true",
                         help="Zero only the three estimated flow channels in normalized inputs.")
     parser.add_argument("--train-label-cap", type=float,
@@ -976,6 +1025,8 @@ def main() -> None:
 
         config["tabm_version"] = version("tabm")
         config["rtdl_num_embeddings_version"] = version("rtdl-num-embeddings")
+    if args.endpoint_pe_rwse:
+        config["endpoint_pe_rwse"] = True
     config["trainer_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     groups_by_fold = None
     if args.reference_folds is not None:
@@ -992,7 +1043,8 @@ def main() -> None:
     args.training_config = config
     fingerprint = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()
     dataset = Dataset(
-        args.data, device, args.seed, args.target, args.flow_features, rewire_seed=args.rewire_seed,
+        args.data, device, args.seed, args.target, args.flow_features,
+        rewire_seed=args.rewire_seed, use_endpoint_pe_rwse=args.endpoint_pe_rwse,
     )
     print(
         f"device={device} target={args.target} eligible={dataset.target_available.sum()} "
