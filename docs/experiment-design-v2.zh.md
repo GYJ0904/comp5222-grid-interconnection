@@ -12,11 +12,11 @@ V2 共比较 15 种学习型配置、完成 225 次训练。GraphGPS 的编码�
 
 | 项目 | 实验方案 |
 |---|---|
-| 数据与特征 | 使用 `COMP5222_results_and_GINE_inputs` 中配套的 `results/base/ieee118/data.npz` 和 `results/path_flow/flow_features.npz`。 |
+| 数据与特征 | 使用配套的 118 节点 `data.npz` 和 `flow_features.npz` 文件。正式运行的数据哈希见 [V2 报告](experiment-results/v2-118-bus.json)。 |
 | 有效场景 | 两个方案均求解成功，且 118 个目标值均为有限数，共 75,550 个场景。 |
 | 运行工况 | 在同一个 118 节点电网上，将正常负载和有功功率增加（API，高负载）两种工况的数据合并训练；分别在 51,840 个正常负载场景和 23,710 个高负载场景上报告结果。 |
 | 分组方式 | 对于同一个无序接入节点对，其所有运行背景、线路设计和负荷大小必须处于同一数据划分。共有 360 个节点对分组。 |
-| 固定五折划分 | 使用 `results/path_flow/predictions/fold_0.json` 至 `fold_4.json`。每折包含 245 个训练节点对、43 个验证节点对和 72 个测试节点对。每个节点对恰好作为一次测试组，所有训练种子使用相同划分。 |
+| 固定五折划分 | 使用 [`configs/v2/folds/`](../configs/v2/folds/) 中的五份划分。每折包含 245 个训练节点对、43 个验证节点对和 72 个测试节点对。每个节点对恰好作为一次测试组，所有训练种子使用相同划分。 |
 | 评估范围 | 评估同一电网中未见过的接入节点对，以及采样得到的运行背景。对新运行背景或新电网的泛化能力需要单独测试。 |
 
 数据文件和特征文件必须配套使用，特征文件中记录的 `data_sha256` 必须与数据文件匹配。复用已保存的折划分。[固定数据数组与划分清单](experiment-results/gine_depth_118/manifest.json)
@@ -101,17 +101,12 @@ Zero 用来衡量假设电价差为零所产生的误差。Flat MLP 用于比较
 
 ## 7. 运行实验
 
-安装代码仓库中的 `requirements.txt`，并使用适合设备的 PyTorch 版本。使用支持 `--train-label-cap` 和 `--loss` 的训练代码版本。在代码仓库根目录下，从团队现有输入包中复制以下七个文件，并保留目录结构。
+安装 `requirements.txt` 中的依赖，并使用适合设备的 PyTorch 版本。将配套的输入文件放到以下位置。正式运行用的代码版本和输入见[复现指南](reproduce.md#6-reproduce-the-ieee-118-bus-v2-protocol)。
 
 ```text
 results/
   base/ieee118/data.npz
   path_flow/flow_features.npz
-  path_flow/predictions/fold_0.json
-  path_flow/predictions/fold_1.json
-  path_flow/predictions/fold_2.json
-  path_flow/predictions/fold_3.json
-  path_flow/predictions/fold_4.json
 ```
 
 在代码仓库根目录运行。以下示例使用基础种子 13，在全部五折上训练 GraphGPS。每种模型配置和每个种子应使用独立的输出目录。
@@ -120,7 +115,7 @@ results/
 python datacenter_interconnection/models.py \
   --data results/base/ieee118/data.npz \
   --flow-features results/path_flow/flow_features.npz \
-  --reference-folds results/path_flow/predictions \
+  --reference-folds configs/v2/folds \
   --out results/team_comparison/gps/seed_13 \
   --target path --models gps --retain-new-line-inputs \
   --layers 3 --hidden 64 --folds 5 --seed 13 --rewire-seed 13 \
@@ -140,6 +135,6 @@ python datacenter_interconnection/models.py \
 | GraphGPS | `--models gps --layers 3 --hidden 64` |
 | GraphGPS + 端点 PE + RWSE | 在 GraphGPS 示例命令中加入 `--endpoint-pe-rwse`，并用 `--out` 指定独立的输出目录。 |
 | GraphGPS 单项编码 | 在联合版命令上加 `--mask-graph-encoding rwse` 即仅保留端点 PE，加 `--mask-graph-encoding endpoint-pe` 即仅保留 RWSE。为不同配置和种子分别设置 `--out`。 |
-| 新线路消息消融 | `--models gps rewired_gps no_new_edge_messages --layers 3 --hidden 64`，并使用 `--retain-new-line-inputs` 和固定的 `--rewire-seed 13` |
+| 新线路消息消融 | 分别用 `--models gps`、`--models rewired_gps` 和 `--models no_new_edge_messages` 单独运行。每次保留 `--retain-new-line-inputs --rewire-seed 13`。 |
 
 上述命令使用 POSIX shell 换行续写方式。在 PowerShell 中，请将命令写成一行。可使用 `--device cpu` 进行基本功能检查。共享输入文件支持表中列出的配置。对每个学习型模型使用相同的过滤和损失函数参数。进行潮流特征消融时，保留 `--flow-features` 并添加 `--mask-estimated-flow`。它在归一化后将三项估算特征置零，保留原有接入前潮流和模型参数量。启动实验前，应针对实际训练分支核对所有参数和模型变体。

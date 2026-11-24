@@ -12,11 +12,11 @@ Dual adds a data center bus and two lines. Split-Load keeps the original grid an
 
 | Item | Protocol |
 |---|---|
-| Data and features | Use the paired `results/base/ieee118/data.npz` and `results/path_flow/flow_features.npz` files from `COMP5222_results_and_GINE_inputs`. |
+| Data and features | Use the paired 118-bus `data.npz` and `flow_features.npz` archives. The published run's file hashes are in the [V2 report](experiment-results/v2-118-bus.json). |
 | Eligible cases | Both solves succeed and all 118 target values are finite. This yields 75,550 scenarios. |
 | Operating profiles | Train jointly on the normal and Active Power Increase (API) profiles of the same 118-bus grid. Score them separately on 51,840 normal and 23,710 high-load scenarios. |
 | Grouping | Keep all backgrounds, line designs, and load levels for an unordered endpoint pair in the same split. There are 360 groups. |
-| Frozen five-fold split | Use `results/path_flow/predictions/fold_0.json` through `fold_4.json`. Each fold has 245 training, 43 validation, and 72 test pairs. Each pair is held out once, and all training seeds use the same folds. |
+| Frozen five-fold split | Use the five files in [`configs/v2/folds/`](../configs/v2/folds/). Each fold has 245 training, 43 validation, and 72 test pairs. Each pair is held out once, and all training seeds use the same folds. |
 | Evaluation scope | Unseen endpoint pairs in sampled operating backgrounds on this grid. Generalization to new backgrounds or grids requires dedicated holdouts. |
 
 Use the data and feature files together. The `data_sha256` stored in the feature file must match the data file. Reuse the saved fold definitions. [Frozen array and split manifest](experiment-results/gine_depth_118/manifest.json)
@@ -102,17 +102,12 @@ Existing results using another training configuration can be retained as histori
 
 ## 7. Running the experiments
 
-Install the repository's `requirements.txt` and use a PyTorch build appropriate for the device. Use a version of the training code that supports `--train-label-cap` and `--loss`. Under the repository root, copy these seven files from the team's existing input bundle, preserving the directory structure.
+Install the repository's `requirements.txt` and use a PyTorch build appropriate for the device. Place the paired input files at these paths. The [reproduction guide](reproduce.md#6-reproduce-the-ieee-118-bus-v2-protocol) records the trainer revisions and archived inputs for the published runs.
 
 ```text
 results/
   base/ieee118/data.npz
   path_flow/flow_features.npz
-  path_flow/predictions/fold_0.json
-  path_flow/predictions/fold_1.json
-  path_flow/predictions/fold_2.json
-  path_flow/predictions/fold_3.json
-  path_flow/predictions/fold_4.json
 ```
 
 Run from the repository root. This example trains GraphGPS across all five folds for base seed 13. Use a separate output directory for each configuration and seed.
@@ -121,7 +116,7 @@ Run from the repository root. This example trains GraphGPS across all five folds
 python datacenter_interconnection/models.py \
   --data results/base/ieee118/data.npz \
   --flow-features results/path_flow/flow_features.npz \
-  --reference-folds results/path_flow/predictions \
+  --reference-folds configs/v2/folds \
   --out results/team_comparison/gps/seed_13 \
   --target path --models gps --retain-new-line-inputs \
   --layers 3 --hidden 64 --folds 5 --seed 13 --rewire-seed 13 \
@@ -141,7 +136,7 @@ python datacenter_interconnection/models.py \
 | GraphGPS | `--models gps --layers 3 --hidden 64` |
 | GraphGPS + endpoint PE + RWSE | Add `--endpoint-pe-rwse` to the GraphGPS command and use a separate `--out` directory. |
 | GraphGPS with one encoding | Start from the joint command and add `--mask-graph-encoding rwse` for endpoint PE only or `--mask-graph-encoding endpoint-pe` for RWSE only. Give each configuration and seed its own `--out` directory. |
-| New line message ablation | `--models gps rewired_gps no_new_edge_messages --layers 3 --hidden 64`, with `--retain-new-line-inputs` and fixed `--rewire-seed 13` |
+| New line message ablation | Use `--models gps`, `--models rewired_gps`, and `--models no_new_edge_messages` in separate runs. Use `--retain-new-line-inputs --rewire-seed 13` for each. |
 
 The command uses POSIX shell line continuations. In PowerShell, place the command on a single line. Use `--device cpu` for a basic functionality check. The shared input files support the listed configurations. Apply the same filter and loss flags to every learned configuration. For the flow-feature ablation, keep the same `--flow-features` file and add `--mask-estimated-flow`. This sets the three estimated input channels to zero after normalization and preserves preconnection flows and model size. Verify all flags and model variants against the actual training branch before launching.
 

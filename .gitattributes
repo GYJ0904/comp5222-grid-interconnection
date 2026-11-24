@@ -1,1 +1,2 @@
 *.cmd text eol=crlf
+configs/v2/folds/*.json text eol=lf

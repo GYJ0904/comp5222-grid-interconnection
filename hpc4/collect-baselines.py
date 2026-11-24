@@ -89,6 +89,7 @@ def main():
     parser.add_argument("--baseline-run", type=Path, required=True)
     parser.add_argument("--hom-run", type=Path)
     parser.add_argument("--depth-controls", type=Path, help="HPC4 output from the matched three-layer models.")
+    parser.add_argument("--flat-mlp", type=Path, help="HPC4 output from the matched Flat MLP.")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     original = args.depth_run
@@ -107,6 +108,8 @@ def main():
             ("gine3", args.depth_controls, "gine", "pred_gine", ""),
             ("gps", args.depth_controls, "gps", "pred_graphgps", ""),
         ])
+    if args.flat_mlp is not None:
+        specs.append(("mlp", args.flat_mlp, "mlp", "pred_flat_mlp", ""))
     packet = collect(specs, original / "data/folds")
     output = args.output or run / "benchmark-errors.npz"
     temporary = output.with_suffix(".tmp.npz")

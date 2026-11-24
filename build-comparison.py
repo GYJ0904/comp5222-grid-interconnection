@@ -17,6 +17,7 @@ interval = evaluation["improvement_interval"]
 
 NAMES = {
     "zero": "Zero change",
+    "mlp": "Flat MLP",
     "gine3": "GINE, 3 layers",
     "gine5": "GINE, 5 layers",
     "gine8": "GINE, 8 layers",
@@ -27,6 +28,7 @@ NAMES = {
     "gps": "GraphGPS, 3 layers",
 }
 COMPARISONS = (
+    ("mlp", "gps"),
     ("gine3", "gps"),
     ("gine5", "gps"),
     ("gine8", "gps"),
@@ -176,6 +178,14 @@ def write_markdown(path, report):
         "[ResGated power-flow benchmark](https://arxiv.org/html/2610.38985v1) · "
         "[GDT at NeurIPS 2025](https://papers.nips.cc/paper_files/paper/2025/hash/f79df6cbc6e5f708440004fad7ef64cc-Abstract-Conference.html)",
     ])
+    if "mlp" in models:
+        position = lines.index("## Earlier five-fold comparison with Flat MLP")
+        lines[position:position] = [
+            "The matched Flat MLP flattens the same node and line feature arrays. It uses the same "
+            "training file, data, folds, seeds and training settings as the three-layer GraphGPS "
+            "control. Flat MLP has 440,310 trainable parameters and GraphGPS has 131,460.",
+            "",
+        ]
     if "archived_three_layer_scores" in report:
         position = lines.index("## Earlier five-fold comparison with Flat MLP")
         lines[position:position] = [
